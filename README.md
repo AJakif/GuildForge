@@ -1,90 +1,70 @@
-# GuildForge
+<div align="center">
 
-**Build worlds. Lead agents. Create games.**
+# ⚒️ GuildForge
 
-GuildForge is an agentic game development studio. It organizes specialized AI agents into departments, gives each department a lead, tracks every agent's deliverables and approvals, and coordinates game production from planning to release.
+### Build worlds. Lead agents. Create games.
+
+**Your own game studio of AI agents, with departments, leads and your final say.**
+
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Status: early development](https://img.shields.io/badge/status-early%20development-orange)
+![Built on the Claude Agent SDK](https://img.shields.io/badge/built%20on-Claude%20Agent%20SDK-D97757)
+
+[**Meet the studio**](guide/studio-team.md) · [**Commands**](guide/commands.md) · [**How it works**](guide/how-it-works.md) · [**Roadmap**](guide/roadmap.md)
+
+</div>
+
+---
 
 > Don't just use AI to write game code. Build an AI-powered studio that can plan, design, develop, test, optimize and release games.
 
-## Status
+## ✨ Why GuildForge
 
-**Early development (0.1).** Two departments are in, Leadership & Production and Game Design. They run in Claude Code and through GuildForge's own runner. More departments, plus Codex, OpenCode and Antigravity support, are coming.
+- 🏛️ **A studio, not a chatbot.** Agents belong to departments, report up a clear line and own their deliverables.
+- 📝 **Define each agent once.** One Markdown file per agent, in your repo, yours to edit.
+- ✅ **You stay in charge.** Major creative, financial, scope and release decisions wait for you.
+- 🔒 **Only what the job needs.** Each agent gets its own limited permissions.
+- 🔑 **No API key.** It runs on your existing Claude Code login.
 
-## Quick start
+## 🎮 Meet the studio
+
+| Department | What it owns | Lead | Agents |
+|---|---|---|---|
+| 🧭 [Leadership & Production](guide/departments/leadership-production.md) | Direction, planning and delivery | `game-director` | 3 |
+| 🎲 [Game Design](guide/departments/game-design.md) | Mechanics, systems, levels and story | `lead-game-designer` | 7 |
+
+More departments are on the way. See the [whole team at a glance](guide/studio-team.md).
+
+## 🚀 Quick start
 
 ```sh
 pip install git+https://github.com/AJakif/GuildForge
 cd your-game
-guildforge init          # copies the starter studio team into agents/
-guildforge check         # validates the team
-guildforge sync          # writes .claude/agents/*.md and a team section in AGENTS.md
+guildforge init      # copy the starter studio team into agents/
+guildforge check     # validate the team
+guildforge sync      # generate agents for Claude Code
 guildforge run game-producer "Draft the roadmap and backlog from docs/mvp/game-concept.md"
-guildforge status        # what waits for a review or your decision
-guildforge review docs/game_design/core-gameplay.md   # the author's reviewer checks it
-guildforge approve docs/leadership_production/project-roadmap.md
-guildforge reject  docs/leadership_production/project-plan.md --reason "Too long; cut to 12 weeks"
 ```
 
-`guildforge run` uses your existing Claude Code login. It needs no API key.
+Then review and approve the work: see [all commands](guide/commands.md).
 
-## How it works
+## 📚 Learn more
 
-- **You are the owner.** You keep final authority over major creative, financial, scope and release decisions.
-- **Departments and leads.** Every agent belongs to one department, and every department has one lead. Agents report to their lead, directly or through another member of the department, and the leads report up to the producer.
-- **Define each agent once.** Each agent is one Markdown file, `agents/<department>/<agent>.md`, holding its role, position, tasks, deliverables, approval and permissions. After `init`, the team is yours to edit.
-- **Approvals.** Each deliverable has an approver:
-  - `lead`: the agent the author reports to decides, usually the department lead;
-  - `owner`: the work pauses for you;
-  - `both`: that agent reviews, then you approve;
-  - `none`: a working document, such as a backlog.
+| Page | What you'll find |
+|---|---|
+| [Studio team](guide/studio-team.md) | Org chart, departments and roles |
+| [Commands](guide/commands.md) | Every `guildforge` command with examples |
+| [How it works](guide/how-it-works.md) | Approvals, access rule and project layout |
+| [Permissions](guide/permissions.md) | What agents may do and how it is enforced |
+| [Roadmap](guide/roadmap.md) | What works today and what comes next |
+| [Development](guide/development.md) | Set up the repo and run the tests |
+| [Glossary](GLOSSARY.md) | The terms GuildForge uses |
 
-  `guildforge review <path>` runs the reviewing agent with read-only tools. It covers work created by `guildforge run`. Agents never approve their own work. Decisions are recorded in `.guildforge/approvals.jsonl`.
-- **Access rule.** Agents read everything, but write only to their department's folder (`docs/<department>/`) and any write scope they're given.
+---
 
-```
-your-game/
-  agents/<department>/<agent>.md   ← your team, defined once
-  docs/<department>/…              ← agents' deliverables
-  .guildforge/approvals.jsonl      ← approval records
-  .claude/agents/*.md, AGENTS.md   ← generated by `guildforge sync`
-```
+<div align="center">
 
-## The starter studio team
+**Early development (0.1)** · [MIT License](LICENSE)
 
-| Department | Agent | Position | Reports to |
-|---|---|---|---|
-| leadership_production | `game-director` (lead) | Game Director, advisory to you | you |
-| | `executive-producer` | Executive Producer | game-director |
-| | `game-producer` | Game Producer / Project Manager | game-director |
-| game_design | `lead-game-designer` (lead) | Lead Game Designer | game-producer |
-| | `gameplay-designer` | Game Designer | lead-game-designer |
-| | `systems-designer` | Systems Designer | lead-game-designer |
-| | `level-designer` | Level Designer | lead-game-designer |
-| | `narrative-designer` | Narrative Designer | lead-game-designer |
-| | `game-writer` | Game Writer / Narrative Writer | narrative-designer |
-| | `ui-ux-game-designer` | UX / Game Interface Designer | lead-game-designer |
-
-## Permission enforcement
-
-| Rule | `guildforge run` | Claude Code (synced agents) |
-|---|---|---|
-| Tools allowed by permissions | Enforced | Enforced (`tools`) |
-| Write only to own folders | Enforced (hook) | Enforced by a `guildforge guard` hook if the folder is trusted and `guildforge` is on the PATH. Also stated in the prompt. |
-| Only allowlisted commands | Enforced (hook) | Same as above |
-| Reviewer changes nothing during `guildforge review` | Enforced (read-only tools) | Not applicable |
-| Never approve own work | Enforced (records are written only by GuildForge) | Stated in the prompt. `.guildforge/` writes are blocked by the guard. |
-
-In Claude Code, synced agents run on Claude Code's model. `guildforge run` always uses Claude.
-
-## Development
-
-```sh
-python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"   # or .venv/bin/pip
-pytest
-```
-
-`examples/studio/` is a host project created with `guildforge init`, used for trying the agents.
-
-## License
-
-[MIT](LICENSE)
+</div>

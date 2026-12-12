@@ -1,0 +1,20 @@
+[← Back to README](../README.md)
+
+# 🗺️ Roadmap
+
+GuildForge is in early development (0.1).
+
+## Works today
+
+- [x] Leadership & Production department
+- [x] Game Design department
+- [x] `guildforge run` on your Claude Code login
+- [x] Approvals and the review step
+- [x] Claude Code sync
+
+## Coming
+
+- [ ] More departments
+- [ ] Codex, OpenCode and Antigravity sync
+- [ ] Interactive chat
+- [ ] MCP server mode
