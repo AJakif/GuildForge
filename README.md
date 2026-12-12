@@ -8,7 +8,7 @@ GuildForge is an agentic game development studio. It organizes specialized AI ag
 
 ## Status
 
-**Early development (0.1).** The first department, Leadership & Production, works end to end in Claude Code and through GuildForge's own runner. More departments, plus Codex, OpenCode and Antigravity support, are coming.
+**Early development (0.1).** Two departments are in, Leadership & Production and Game Design. They run in Claude Code and through GuildForge's own runner. More departments, plus Codex, OpenCode and Antigravity support, are coming.
 
 ## Quick start
 
@@ -19,7 +19,8 @@ guildforge init          # copies the starter studio team into agents/
 guildforge check         # validates the team
 guildforge sync          # writes .claude/agents/*.md and a team section in AGENTS.md
 guildforge run game-producer "Draft the roadmap and backlog from docs/mvp/game-concept.md"
-guildforge status        # what waits for your decision
+guildforge status        # what waits for a review or your decision
+guildforge review docs/game_design/core-gameplay.md   # the author's reviewer checks it
 guildforge approve docs/leadership_production/project-roadmap.md
 guildforge reject  docs/leadership_production/project-plan.md --reason "Too long; cut to 12 weeks"
 ```
@@ -29,15 +30,15 @@ guildforge reject  docs/leadership_production/project-plan.md --reason "Too long
 ## How it works
 
 - **You are the owner.** You keep final authority over major creative, financial, scope and release decisions.
-- **Departments and leads.** Every agent belongs to one department, and every department has one lead. Agents report to their lead, and the leads report up to the producer.
+- **Departments and leads.** Every agent belongs to one department, and every department has one lead. Agents report to their lead, directly or through another member of the department, and the leads report up to the producer.
 - **Define each agent once.** Each agent is one Markdown file, `agents/<department>/<agent>.md`, holding its role, position, tasks, deliverables, approval and permissions. After `init`, the team is yours to edit.
 - **Approvals.** Each deliverable has an approver:
-  - `lead`: the lead decides;
+  - `lead`: the agent the author reports to decides, usually the department lead;
   - `owner`: the work pauses for you;
-  - `both`: the lead reviews, then you approve;
+  - `both`: that agent reviews, then you approve;
   - `none`: a working document, such as a backlog.
 
-  Agents never approve their own work. Decisions are recorded in `.guildforge/approvals.jsonl`.
+  `guildforge review <path>` runs the reviewing agent with read-only tools. It covers work created by `guildforge run`. Agents never approve their own work. Decisions are recorded in `.guildforge/approvals.jsonl`.
 - **Access rule.** Agents read everything, but write only to their department's folder (`docs/<department>/`) and any write scope they're given.
 
 ```
@@ -55,6 +56,13 @@ your-game/
 | leadership_production | `game-director` (lead) | Game Director, advisory to you | you |
 | | `executive-producer` | Executive Producer | game-director |
 | | `game-producer` | Game Producer / Project Manager | game-director |
+| game_design | `lead-game-designer` (lead) | Lead Game Designer | game-producer |
+| | `gameplay-designer` | Game Designer | lead-game-designer |
+| | `systems-designer` | Systems Designer | lead-game-designer |
+| | `level-designer` | Level Designer | lead-game-designer |
+| | `narrative-designer` | Narrative Designer | lead-game-designer |
+| | `game-writer` | Game Writer / Narrative Writer | narrative-designer |
+| | `ui-ux-game-designer` | UX / Game Interface Designer | lead-game-designer |
 
 ## Permission enforcement
 
@@ -63,6 +71,7 @@ your-game/
 | Tools allowed by permissions | Enforced | Enforced (`tools`) |
 | Write only to own folders | Enforced (hook) | Enforced by a `guildforge guard` hook if the folder is trusted and `guildforge` is on the PATH. Also stated in the prompt. |
 | Only allowlisted commands | Enforced (hook) | Same as above |
+| Reviewer changes nothing during `guildforge review` | Enforced (read-only tools) | Not applicable |
 | Never approve own work | Enforced (records are written only by GuildForge) | Stated in the prompt. `.guildforge/` writes are blocked by the guard. |
 
 In Claude Code, synced agents run on Claude Code's model. `guildforge run` always uses Claude.

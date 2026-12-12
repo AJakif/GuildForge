@@ -66,7 +66,8 @@ def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], fin
 async def run_agent(team: Team, agent: Agent, root: Path, task: str,
                     on_text: Callable[[str], None] = print,
                     on_event: Callable[[str], None] = print,
-                    max_turns: int = 60) -> RunResult:
+                    max_turns: int = 60,
+                    tools: list[str] | None = None) -> RunResult:
     from claude_agent_sdk import (
         AssistantMessage,
         ClaudeAgentOptions,
@@ -98,7 +99,7 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
                 result.written.append(rel)
         return {}
 
-    tools = tools_for(agent)
+    tools = tools_for(agent) if tools is None else tools
     options = ClaudeAgentOptions(
         system_prompt=build_prompt(team, agent),
         tools=tools,

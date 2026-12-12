@@ -9,6 +9,20 @@ The human owner (Game Director / Project Owner) has final authority over major c
 
 Access rule: every agent may read everything; it writes only to its department's output folder and its own write scope. Approval state lives in `.guildforge/approvals.jsonl` (see `guildforge status`).
 
+### game_design
+
+Own gameplay mechanics, systems, player progression, level design, narrative structure, game rules and player interaction requirements. Output: `docs/game_design/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `lead-game-designer` (lead) | Lead Game Designer | `game-producer` | Pause for the owner |
+| `game-writer` | Game Writer / Narrative Writer | `narrative-designer` | Lead decides |
+| `gameplay-designer` | Game Designer | `lead-game-designer` | Lead decides |
+| `level-designer` | Level Designer | `lead-game-designer` | Lead decides |
+| `narrative-designer` | Narrative Designer | `lead-game-designer` | Lead decides |
+| `systems-designer` | Systems Designer | `lead-game-designer` | Lead decides |
+| `ui-ux-game-designer` | UX / Game Interface Designer | `lead-game-designer` | Lead decides |
+
 ### leadership_production
 
 Own overall game direction, creative governance, project planning, resource coordination, development milestones and project delivery. Output: `docs/leadership_production/`.
