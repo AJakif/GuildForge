@@ -4,7 +4,7 @@ name: agent-name                 # unique, lowercase-with-dashes
 department: department_name      # must match agents/<department>/_department.md
 position: Job Title
 role: The set of responsibilities this agent owns
-reports_to: lead-agent-name      # the department lead, or "owner" for the top of the hierarchy
+reports_to: lead-agent-name      # the department lead or another member of it; a lead names game-producer or "owner"
 approval: lead                   # lead (lead decides) | owner (pause for you) | both
 # read_docs, write_docs, write_code, run_commands, web_research, create_assets, write_tests, execute_tests
 permissions: [read_docs, write_docs]

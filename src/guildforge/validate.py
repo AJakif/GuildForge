@@ -75,8 +75,9 @@ def validate(team: Team) -> list[str]:
         if not lead:
             continue
         for a in agents.values():
-            if a.department == dept.name and a.name != lead.name and a.reports_to != lead.name:
-                errors.append(f"{a.source}: members of '{dept.name}' report to its lead '{lead.name}'")
+            if a.department == dept.name and a.name != lead.name and not _reaches_lead(team, a.name, lead.name):
+                errors.append(f"{a.source}: members of '{dept.name}' report to its lead '{lead.name}', "
+                              "directly or through another member")
     for a in agents.values():
         if _has_cycle(team, a.name):
             errors.append(f"{a.source}: reports_to forms a cycle and never reaches the owner")
@@ -91,6 +92,20 @@ def validate(team: Team) -> list[str]:
                 errors.append(f"{a.source}: deliverable '{full}' is already owned by '{owners[full]}'")
             owners[full] = a.name
     return errors
+
+
+def _reaches_lead(team: Team, start: str, lead: str) -> bool:
+    """Whether the reporting line from start gets to the lead without leaving the department."""
+    department = team.agents[start].department
+    seen = {start}
+    cur = team.agents[start].reports_to
+    while cur != lead:
+        agent = team.agents.get(cur)
+        if agent is None or agent.department != department or cur in seen:
+            return False
+        seen.add(cur)
+        cur = agent.reports_to
+    return True
 
 
 def _has_cycle(team: Team, start: str) -> bool:

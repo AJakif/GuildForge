@@ -119,6 +119,52 @@ def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
 
 
 @main.command()
+@click.argument("path")
+@root_option
+@click.option("--max-turns", default=30, show_default=True)
+def review(path: str, root_path: str | None, max_turns: int) -> None:
+    """Have the agent that PATH's author reports to review it (`lead` and `both` approvals)."""
+    import anyio
+
+    from .review import parse_decision, review_task
+    from .runner import READ_TOOLS, run_agent
+
+    root = _root(root_path)
+    team = _team(root)
+    rel = _relative(root, path)
+    store = Store(root)
+    try:
+        record = store.awaiting_review(rel)
+    except ApprovalError as e:
+        raise click.ClickException(str(e))
+    author = team.agents.get(record.agent)
+    if author is None or author.reports_to not in team.agents:
+        raise click.ClickException(f"no agent reviews {record.agent}'s work. Decide it yourself with 'approve' or 'reject'.")
+    reviewer = team.agents[author.reports_to]
+    if not (root / rel).is_file():
+        raise click.ClickException(f"{rel} does not exist")
+    click.echo(f"{reviewer.name} is reviewing {rel}\n")
+    result = anyio.run(lambda: run_agent(team, reviewer, root, review_task(record),
+                                         on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
+                                         max_turns=max_turns, tools=READ_TOOLS))
+    click.echo("\n--- GuildForge ---")
+    if result.error:
+        raise click.ClickException(f"the review ended with an error, nothing recorded: {result.error}")
+    decision = parse_decision(result.final_text)
+    if decision is None:
+        raise click.ClickException("the review did not end with a clear DECISION line, nothing recorded. Run it again.")
+    approve, reason = decision
+    try:
+        r = store.review(rel, reviewer.name, approve, reason)
+    except ApprovalError as e:
+        raise click.ClickException(str(e))
+    if r.status == "submitted":
+        click.echo(f"reviewed: {r.path}. {reviewer.name} approves; it now waits for you.")
+    else:
+        click.echo(f"{r.status}: {r.path} (by {reviewer.name})")
+
+
+@main.command()
 @root_option
 @click.option("--all", "show_all", is_flag=True, help="Include working documents and decided items.")
 def status(root_path: str | None, show_all: bool) -> None:
@@ -132,19 +178,29 @@ def status(root_path: str | None, show_all: bool) -> None:
     for r in sorted(shown, key=lambda r: (r.status, r.path)):
         decided = f", decided by {r.by}" if r.status in ("approved", "rejected") else ""
         line = f"{r.status:<12} {r.path}  agent: {r.agent}, approval: {r.approval}{decided}, {r.at}"
+        if r.status == "submitted":
+            if r.approval == "owner":
+                line += ", waiting for you"
+            elif r.by == r.agent:
+                line += ", waiting for review"
+            else:
+                line += f", reviewed by {r.by}, waiting for you"
         if r.reason:
             line += f"\n{'':<13}reason: {r.reason}"
         click.echo(line)
 
 
+def _relative(root: Path, path: str) -> str:
+    try:
+        return (Path.cwd() / path).resolve().relative_to(root).as_posix()
+    except ValueError:
+        raise click.ClickException(f"{path} is not inside {root}")
+
+
 def _decide(path: str, approve: bool, reason: str, root_path: str | None) -> None:
     root = _root(root_path)
     try:
-        rel = (Path.cwd() / path).resolve().relative_to(root)
-    except ValueError:
-        raise click.ClickException(f"{path} is not inside {root}")
-    try:
-        r = Store(root).decide(rel.as_posix(), approve=approve, reason=reason)
+        r = Store(root).decide(_relative(root, path), approve=approve, reason=reason)
     except ApprovalError as e:
         raise click.ClickException(str(e))
     click.echo(f"{r.status}: {r.path}")

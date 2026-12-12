@@ -58,6 +58,33 @@ class Store:
             latest[r.path] = r
         return latest
 
+    def awaiting_review(self, path: str) -> Record:
+        """The submission waiting for its reviewer, or an error saying why there is none."""
+        path = normalize(path)
+        cur = self.current().get(path)
+        if cur is None:
+            raise ApprovalError(f"no record for {path}. Run 'guildforge status' to see what is waiting.")
+        if cur.approval not in ("lead", "both"):
+            raise ApprovalError(f"{path} has approval '{cur.approval}'; only 'lead' and 'both' are reviewed")
+        if cur.status != "submitted":
+            raise ApprovalError(f"{path} is '{cur.status}', not waiting for a review")
+        if cur.by != cur.agent:
+            raise ApprovalError(f"{path} was already reviewed by {cur.by}; it now waits for the owner")
+        return cur
+
+    def review(self, path: str, reviewer: str, approve: bool, reason: str = "") -> Record:
+        """Record the reviewer's decision. The caller makes sure the reviewer is who the author reports to."""
+        cur = self.awaiting_review(path)
+        if reviewer == cur.agent:
+            raise ApprovalError("agents may not approve their own deliverables")
+        if not approve:
+            status = "rejected"
+        else:
+            # `both`: still 'submitted', now waiting for the owner.
+            status = "submitted" if cur.approval == "both" else "approved"
+        return self.add(Record(path=cur.path, agent=cur.agent, status=status, approval=cur.approval,
+                               by=reviewer, reason=reason))
+
     def decide(self, path: str, approve: bool, reason: str = "", by: str = OWNER) -> Record:
         """Record the owner's decision on a submitted deliverable."""
         path = normalize(path)

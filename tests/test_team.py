@@ -22,8 +22,13 @@ def errors_with(host, name, front):
 
 
 def test_starter_team_loads_and_is_valid(team):
-    assert set(team.agents) == {"game-director", "executive-producer", "game-producer"}
+    assert set(team.agents) == {
+        "game-director", "executive-producer", "game-producer",
+        "lead-game-designer", "gameplay-designer", "systems-designer", "level-designer",
+        "narrative-designer", "game-writer", "ui-ux-game-designer",
+    }
     assert team.departments["leadership_production"].lead == "game-director"
+    assert team.departments["game_design"].lead == "lead-game-designer"
     assert validate(team) == []
 
 
@@ -37,6 +42,26 @@ def test_starter_team_values(team):
     assert "Approve major creative changes." in team.agents["game-director"].body
 
 
+def test_game_design_values(team):
+    assert team.agents["lead-game-designer"].reports_to == "game-producer"
+    assert team.agents["lead-game-designer"].approval == "owner"
+    assert team.agents["game-writer"].reports_to == "narrative-designer"
+    gd = team.agents["gameplay-designer"]
+    by_path = {d.path: gd.approval_for(d) for d in gd.deliverables}
+    assert by_path["core-gameplay.md"] == "both"
+    assert by_path["gameplay-mechanics/"] == "lead"
+    assert team.agents["systems-designer"].commands == []
+
+
+def test_member_may_report_through_a_member(host):
+    assert errors_with(host, "tester", BASE.replace("reports_to: game-director", "reports_to: game-producer")) == []
+
+
+def test_member_may_not_report_outside_the_department(host):
+    errors = errors_with(host, "tester", BASE.replace("reports_to: game-director", "reports_to: lead-game-designer"))
+    assert any("report to its lead" in e for e in errors), errors
+
+
 def test_valid_member(host):
     assert errors_with(host, "tester", BASE) == []
 
@@ -45,7 +70,6 @@ def test_valid_member(host):
     (("approval: lead", "approval: maybe"), "approval must be one of"),
     (("reports_to: game-director", "reports_to: nobody"), "is not an agent or 'owner'"),
     (("reports_to: game-director", "reports_to: owner"), "self-approval"),
-    (("reports_to: game-director", "reports_to: game-producer"), "report to its lead"),
     (("[read_docs, write_docs]", "[read_docs, write_docs, fly]"), "unknown permission 'fly'"),
     (("deliverables: [test.md]", "deliverables: [../escape.md]"), "must stay inside"),
     (("deliverables: [test.md]", "deliverables: [{path: a.md, approval: sometimes}]"), "approval must be one of"),

@@ -4,12 +4,15 @@ import sys
 
 import pytest
 import yaml
+from click.testing import CliRunner
 
 from guildforge.approvals import ApprovalError, Store
+from guildforge.cli import main
 from guildforge.guard import check
 from guildforge.init import init
 from guildforge.prompt import NEEDS_INPUT_MARKER, build_prompt
-from guildforge.runner import record_outcome, tools_for
+from guildforge.review import parse_decision
+from guildforge.runner import RunResult, record_outcome, tools_for
 from guildforge.sync import BEGIN, END, write_agents_md
 from guildforge.sync.claude_code import render, sync
 
@@ -139,6 +142,74 @@ def test_needs_input(team, host):
     assert recs[0].status == "needs-input"
     assert "team size" in recs[0].reason
     assert recs[1].status == "working" and recs[1].reason == ""
+
+
+# --- review --------------------------------------------------------------------
+
+def _submit(team, host, name, path):
+    record_outcome(team, team.agents[name], host, [path], "Done.")
+    return Store(host)
+
+
+def test_lead_approval_is_final(team, host):
+    path = "docs/game_design/dialogues/intro.md"
+    store = _submit(team, host, "game-writer", path)
+    assert store.review(path, "narrative-designer", True, "fine").status == "approved"
+    with pytest.raises(ApprovalError, match="not waiting for a review"):
+        store.review(path, "narrative-designer", True)
+
+
+def test_both_needs_the_owner_after_review(team, host):
+    path = "docs/game_design/core-gameplay.md"
+    store = _submit(team, host, "gameplay-designer", path)
+    r = store.review(path, "lead-game-designer", True, "fine")
+    assert (r.status, r.by) == ("submitted", "lead-game-designer")
+    with pytest.raises(ApprovalError, match="already reviewed"):
+        store.review(path, "lead-game-designer", True)
+    assert store.decide(path, approve=True).status == "approved"
+
+
+def test_review_rejects_and_refuses(team, host):
+    path = "docs/game_design/core-gameplay.md"
+    store = _submit(team, host, "gameplay-designer", path)
+    with pytest.raises(ApprovalError, match="own deliverables"):
+        store.review(path, "gameplay-designer", True)
+    assert store.review(path, "lead-game-designer", False, "no win state").status == "rejected"
+    owner_only = "docs/game_design/gameplay-overview.md"
+    _submit(team, host, "lead-game-designer", owner_only)
+    with pytest.raises(ApprovalError, match="only 'lead' and 'both'"):
+        store.review(owner_only, "game-producer", True)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Looks good.\nDECISION: approve - complete", (True, "complete")),
+    ("**DECISION: reject - no win state**\n", (False, "no win state")),
+    ("DECISION: approve", (True, "")),
+    ("DECISION: reject", None),
+    ("DECISION: approve - ok\nOn reflection, I am not sure.", None),
+    ("I would approve this.", None),
+    ("", None),
+])
+def test_parse_decision(text, expected):
+    assert parse_decision(text) == expected
+
+
+def test_review_command_is_read_only(team, host, monkeypatch):
+    path = "docs/game_design/dialogues/intro.md"
+    _submit(team, host, "game-writer", path)
+    (host / path).parent.mkdir(parents=True, exist_ok=True)
+    (host / path).write_text("Hello.", encoding="utf-8")
+    seen = {}
+
+    async def fake_run(team, agent, root, task, **kwargs):
+        seen.update(agent=agent.name, tools=kwargs["tools"])
+        return RunResult(final_text="DECISION: approve - fine")
+
+    monkeypatch.setattr("guildforge.runner.run_agent", fake_run)
+    out = CliRunner().invoke(main, ["review", str(host / path), "--root", str(host)])
+    assert out.exit_code == 0, out.output
+    assert seen == {"agent": "narrative-designer", "tools": ["Read", "Glob", "Grep"]}
+    assert Store(host).current()[path].status == "approved"
 
 
 # --- init and the guard command ------------------------------------------------------
