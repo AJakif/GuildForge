@@ -8,9 +8,9 @@ Every agent in a team is described by these five fields.
 |---|---|
 | **Role** | The set of responsibilities an agent owns. |
 | **Position** | The job title assigned to the agent. |
-| **Task** | A specific piece of work assigned to the agent. |
+| **Task** | A specific piece of work assigned to the agent. The definition file lists the agent's standing tasks. One-off work is given when the agent is run. |
 | **Deliverable** | The measurable output of that work. |
-| **Approval** | Who is authorized to accept or reject the deliverable: the owner, the department lead, or both. Set per agent. |
+| **Approval** | Who accepts or rejects a deliverable: `lead` (the agent it reports to decides), `owner` (pause for the human) or `both` (that agent reviews, then the owner approves). Each agent has a default, and each deliverable can override it. |
 
 ## Team structure
 
@@ -18,19 +18,40 @@ Every agent in a team is described by these five fields.
 |---|---|
 | **Team** | All the agents defined for one host project. |
 | **Department** | A named group of agents that owns one area of work, such as design. Each department has an output folder. |
-| **Lead** | The single agent at the head of a department. It assigns work within the department, reviews its members' deliverables, and reports to the owner. |
-| **Owner** | The human above every department lead. Owners give final approval. There is no agent between the owner and the leads. |
-| **Review mode** | When the lead is an agent's approver, this field decides whether the lead's decision is final or the work also pauses for the owner. Set per agent. |
-| **Access rule** | Every agent can read all deliverables in the host project, but it can write only to its own department's output folder. |
+| **Lead** | The single agent at the head of a department. It assigns work within the department and reviews its members' deliverables. |
+| **Owner** | The human at the top of the hierarchy, such as the game director or project owner. The owner gives final approval on major creative, financial, scope and release decisions. |
+| **Reports to** | The agent above this one in the hierarchy, or `owner`. It coordinates the agent's work. It approves the agent's work only when Approval says so. |
+| **Escalation** | Sending a big or critical decision up to the owner, whatever the reporting line. |
+| **Responsible agent** | The one agent that owns a deliverable. Every deliverable has exactly one. |
+| **Working document** | A deliverable marked `none` for approval, such as a backlog or status page. It is tracked but never approved. |
+| **Access rule** | Every agent can read everything in the host project. It can write only to its department's output folder and its own write scope. |
+
+## Permissions
+
+| Term | Meaning |
+|---|---|
+| **Permission** | One of the eight things an agent may do: `read_docs`, `write_docs`, `write_code`, `run_commands`, `web_research`, `create_assets`, `write_tests` or `execute_tests`. Agents get only what their work needs. |
+| **Write scope** | Extra paths an agent may write to beyond its department's output folder, such as `src/`. Requires `write_code`, `create_assets` or `write_tests`. |
+| **Command allowlist** | The commands an agent with `run_commands` or `execute_tests` may run. |
+
+## Workflow
+
+| Term | Meaning |
+|---|---|
+| **Standard workflow** | The ten steps every agent follows: receive the assignment, read the docs, understand requirements, identify missing information, execute, produce the deliverable, self-review, submit, incorporate feedback, and mark approved only after authorization. |
+| **Approval record** | One event in `.guildforge/approvals.jsonl`: a deliverable's status (`working`, `submitted`, `needs-input`, `approved` or `rejected`), the responsible agent, the approver, a reason and a time. Only the engine writes these. |
 
 ## System parts
 
 | Term | Meaning |
 |---|---|
-| **Host project** | A repository that installs GuildForge and defines its own team, such as a game repo. |
+| **Host project** | A repository that installs GuildForge and holds its own team, such as a game repo. |
+| **Starter studio team** | The game studio team that ships with GuildForge. `guildforge init` copies it into a host project, and the host then owns that copy. |
+| **Example host** | `examples/studio/`, a host project in this repo produced by `init` and used for testing. |
 | **Agent definition** | The neutral Markdown file that defines one agent: `agents/<department>/<agent>.md` in the host project. It is the single source of truth for that agent. |
 | **Sync** | Generating each supported tool's native agent config from the agent definitions. |
 | **Target tool** | A coding tool that sync supports: Claude Code, OpenAI Codex, OpenCode or Google Antigravity. In a target tool, agents run on that tool's own model. |
 | **Runner** | GuildForge's own way of running agents, built on the Claude Agent SDK in Python and logged in with the existing Claude Code login. It has three modes: CLI, chat and MCP server. |
 | **MCP server mode** | The runner exposed over the Model Context Protocol, so any target tool can call agents that run on Claude. |
-| **Init** | `guildforge init`: sets up the team folders and the configs for each tool in a host project. |
+| **Init** | `guildforge init`: copies the starter studio team and sets up the folders and tool configs in a host project. |
+| **Guard** | `guildforge guard <agent>`: the check that blocks an agent's writes and commands outside its permissions, used as a hook. |

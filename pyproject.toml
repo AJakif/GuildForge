@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "guildforge"
+version = "0.1.0"
+description = "An agentic game development studio: departments of AI agents with leads, deliverables and approvals."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "claude-agent-sdk>=0.2.193",
+    "pyyaml>=6",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+guildforge = "guildforge.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/guildforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

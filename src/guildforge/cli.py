@@ -1,0 +1,194 @@
+"""The `guildforge` command."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import click
+
+from . import __version__
+from .approvals import ApprovalError, Store
+from .loader import LoadError, find_root, load_team
+from .model import Team
+from .validate import validate
+
+
+def _root(path: str | None) -> Path:
+    return Path(path).resolve() if path else find_root()
+
+
+def _team(root: Path) -> Team:
+    try:
+        team = load_team(root)
+    except LoadError as e:
+        raise click.ClickException(str(e))
+    errors = validate(team)
+    if errors:
+        raise click.ClickException("the team is not valid:\n  " + "\n  ".join(errors) +
+                                   "\nFix the agent definitions, then run 'guildforge check'.")
+    return team
+
+
+root_option = click.option("--root", "root_path", type=click.Path(file_okay=False),
+                           help="Host project folder (default: nearest folder with agents/).")
+
+
+@click.group()
+@click.version_option(__version__)
+def main() -> None:
+    """GuildForge: run your game studio's AI agents."""
+
+
+@main.command("init")
+@click.argument("path", default=".", type=click.Path(file_okay=False))
+def init_cmd(path: str) -> None:
+    """Copy the starter studio team into a game project. Never overwrites files."""
+    from .init import init
+
+    root = Path(path).resolve()
+    created, skipped = init(root)
+    for p in created:
+        click.echo(f"created  {p.relative_to(root).as_posix()}")
+    for p in skipped:
+        click.echo(f"kept     {p.relative_to(root).as_posix()} (already exists)")
+    click.echo("\nNext: 'guildforge check', then 'guildforge sync'.")
+
+
+@main.command()
+@root_option
+def check(root_path: str | None) -> None:
+    """Validate the team's agent definitions."""
+    team = _team(_root(root_path))
+    click.echo(f"OK: {len(team.departments)} department(s), {len(team.agents)} agent(s).")
+    for dept in team.departments.values():
+        members = sorted(a.name for a in team.agents.values() if a.department == dept.name)
+        click.echo(f"  {dept.name} (lead: {dept.lead}): {', '.join(members)}")
+
+
+@main.command()
+@root_option
+def sync(root_path: str | None) -> None:
+    """Generate each target tool's agent config from agents/."""
+    from .sync import write_agents_md
+    from .sync.claude_code import sync as sync_claude_code
+
+    root = _root(root_path)
+    team = _team(root)
+    for p in sync_claude_code(root, team):
+        click.echo(f"wrote {p.relative_to(root).as_posix()}")
+    click.echo(f"wrote {write_agents_md(root, team).relative_to(root).as_posix()}")
+
+
+@main.command()
+@click.argument("agent")
+@click.argument("task")
+@root_option
+@click.option("--max-turns", default=60, show_default=True)
+def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
+    """Run AGENT once on TASK, on Claude, with its permissions enforced."""
+    import anyio
+
+    from .runner import run_agent
+
+    root = _root(root_path)
+    team = _team(root)
+    if agent not in team.agents:
+        raise click.ClickException(f"no agent '{agent}'. Agents: {', '.join(sorted(team.agents))}")
+    click.echo(f"Running {agent} in {root}\n")
+    result = anyio.run(lambda: run_agent(team, team.agents[agent], root, task,
+                                         on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
+                                         max_turns=max_turns))
+    click.echo("\n--- GuildForge ---")
+    if result.error:
+        click.secho(f"Run ended with an error: {result.error}", fg="red")
+    for r in result.records:
+        click.echo(f"{r.status:<12} {r.path}  (approval: {r.approval})")
+    other = [p for p in result.written if p not in {r.path for r in result.records}]
+    for p in other:
+        click.echo(f"{'written':<12} {p}  (not a listed deliverable)")
+    if not result.written:
+        click.echo("No files written.")
+    if result.denied:
+        click.secho(f"{len(result.denied)} tool call(s) denied by the guard.", fg="yellow")
+    if result.needs_input:
+        click.secho("The agent needs input before it can finish. See its NEEDS INPUT line above.", fg="yellow")
+    if result.error:
+        sys.exit(1)
+
+
+@main.command()
+@root_option
+@click.option("--all", "show_all", is_flag=True, help="Include working documents and decided items.")
+def status(root_path: str | None, show_all: bool) -> None:
+    """Show deliverables and their approval state."""
+    records = Store(_root(root_path)).current()
+    shown = [r for r in records.values()
+             if show_all or r.status in ("submitted", "needs-input", "rejected")]
+    if not shown:
+        click.echo("Nothing waiting for a decision." + ("" if show_all else " (--all shows everything)"))
+        return
+    for r in sorted(shown, key=lambda r: (r.status, r.path)):
+        decided = f", decided by {r.by}" if r.status in ("approved", "rejected") else ""
+        line = f"{r.status:<12} {r.path}  agent: {r.agent}, approval: {r.approval}{decided}, {r.at}"
+        if r.reason:
+            line += f"\n{'':<13}reason: {r.reason}"
+        click.echo(line)
+
+
+def _decide(path: str, approve: bool, reason: str, root_path: str | None) -> None:
+    root = _root(root_path)
+    try:
+        rel = (Path.cwd() / path).resolve().relative_to(root)
+    except ValueError:
+        raise click.ClickException(f"{path} is not inside {root}")
+    try:
+        r = Store(root).decide(rel.as_posix(), approve=approve, reason=reason)
+    except ApprovalError as e:
+        raise click.ClickException(str(e))
+    click.echo(f"{r.status}: {r.path}")
+
+
+@main.command()
+@click.argument("path")
+@click.option("--reason", default="", help="Optional note.")
+@root_option
+def approve(path: str, reason: str, root_path: str | None) -> None:
+    """Approve a submitted deliverable (as the owner)."""
+    _decide(path, True, reason, root_path)
+
+
+@main.command()
+@click.argument("path")
+@click.option("--reason", required=True, help="Why it is rejected (the agent reads this).")
+@root_option
+def reject(path: str, reason: str, root_path: str | None) -> None:
+    """Reject a submitted deliverable (as the owner)."""
+    _decide(path, False, reason, root_path)
+
+
+@main.command(hidden=True)
+@click.argument("agent")
+def guard(agent: str) -> None:
+    """Claude Code PreToolUse hook: reads the hook JSON on stdin, exits 2 to deny."""
+    from .guard import check as guard_check
+
+    data = json.load(sys.stdin)
+    root = find_root(Path(data.get("cwd") or "."))
+    try:
+        team = load_team(root)
+    except LoadError as e:
+        click.echo(f"GuildForge guard: {e}", err=True)
+        sys.exit(2)
+    if agent not in team.agents:
+        click.echo(f"GuildForge guard: unknown agent '{agent}'", err=True)
+        sys.exit(2)
+    reason = guard_check(team, team.agents[agent], root, data.get("tool_name", ""), data.get("tool_input") or {})
+    if reason:
+        click.echo(f"GuildForge guard: {reason}", err=True)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

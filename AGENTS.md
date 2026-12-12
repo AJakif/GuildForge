@@ -6,7 +6,7 @@ This file is for any coding agent working in this repo: Claude Code, Codex, Open
 
 GuildForge is a Python package. It lets a game project define a team of AI agents once, organized into departments with leads, and use that team from Claude Code, Codex, OpenCode and Antigravity. It also runs the agents itself through the Claude Agent SDK, as a CLI, an interactive chat or an MCP server. See [README.md](README.md) for the overview and [GLOSSARY.md](GLOSSARY.md) for the terms.
 
-**Status:** planning. No engine code exists yet.
+**Status:** early development. The engine lives in `src/guildforge/`, the starter studio team in `src/guildforge/templates/studio/`, and tests in `tests/`. `examples/studio/` is a host project made with `guildforge init`. Run the tests with `pytest`.
 
 ## Where decisions live
 
