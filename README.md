@@ -11,7 +11,7 @@
 ![Status: early development](https://img.shields.io/badge/status-early%20development-orange)
 ![Built on the Claude Agent SDK](https://img.shields.io/badge/built%20on-Claude%20Agent%20SDK-D97757)
 
-[**Meet the studio**](guide/studio-team.md) · [**Commands**](guide/commands.md) · [**How it works**](guide/how-it-works.md) · [**Roadmap**](guide/roadmap.md)
+[**Install**](guide/install.md) · [**Meet the studio**](guide/studio-team.md) · [**Commands**](guide/commands.md) · [**How it works**](guide/how-it-works.md) · [**Roadmap**](guide/roadmap.md)
 
 </div>
 
@@ -36,7 +36,21 @@
 
 More departments are on the way. See the [whole team at a glance](guide/studio-team.md).
 
+## 🔌 Supported platforms
+
+| Platform | Status | How you use it |
+|---|---|---|
+| **Claude Code** | ✅ Supported | Native agents, created by `guildforge sync` |
+| **Any terminal** | ✅ Supported | `guildforge run`, on your Claude Code login |
+| **Codex** | 🚧 Planned | For now, `guildforge run` in its terminal |
+| **OpenCode** | 🚧 Planned | For now, `guildforge run` in its terminal |
+| **Antigravity** | 🚧 Planned | For now, `guildforge run` in its terminal |
+
+Setup steps for each are in the [install guide](guide/install.md).
+
 ## 🚀 Quick start
+
+You need Python 3.11+, git and [Claude Code](https://claude.com/claude-code), logged in.
 
 ```sh
 pip install git+https://github.com/AJakif/GuildForge
@@ -53,6 +67,7 @@ Then review and approve the work: see [all commands](guide/commands.md).
 
 | Page | What you'll find |
 |---|---|
+| [Install](guide/install.md) | Requirements and setup for each tool |
 | [Studio team](guide/studio-team.md) | Org chart, departments and roles |
 | [Commands](guide/commands.md) | Every `guildforge` command with examples |
 | [How it works](guide/how-it-works.md) | Approvals, access rule and project layout |
