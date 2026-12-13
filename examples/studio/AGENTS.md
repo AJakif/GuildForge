@@ -9,6 +9,21 @@ The human owner (Game Director / Project Owner) has final authority over major c
 
 Access rule: every agent may read everything; it writes only to its department's output folder and its own write scope. Approval state lives in `.guildforge/approvals.jsonl` (see `guildforge status`).
 
+### art
+
+Own the visual identity and production of characters, environments, objects, animations, textures and visual effects. Output: `docs/art/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `art-director` (lead) | Art Director | `game-producer` | Pause for the owner |
+| `2d-artist` | 2D Artist | `art-director` | Lead decides |
+| `3d-character-artist` | 3D Character Artist | `art-director` | Lead decides |
+| `animator` | Animator / Character Animator | `art-director` | Lead decides |
+| `concept-artist` | Concept Artist | `art-director` | Lead decides |
+| `environment-artist` | Environment Artist | `art-director` | Lead decides |
+| `technical-artist` | Technical Artist | `art-director` | Lead decides |
+| `vfx-artist` | VFX Artist | `art-director` | Lead decides |
+
 ### engineering
 
 Own game architecture, gameplay implementation, technical systems, integrations, programming standards and technical stability. Output: `docs/engineering/`.
