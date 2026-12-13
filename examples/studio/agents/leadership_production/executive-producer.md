@@ -27,7 +27,7 @@ deliverables:
 - Evaluate major commercial commitments.
 - Identify organizational risks.
 - Review high-level production reports.
-- Support the Game Director and Game Producer.
+- Support `game-director` and `game-producer`.
 - Evaluate major project expansion or cancellation proposals.
 - Review budget and timeline implications of scope changes.
 

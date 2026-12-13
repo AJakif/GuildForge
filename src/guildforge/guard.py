@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 from pathlib import Path
 
 from .model import Agent, Team, normalize
@@ -10,8 +11,10 @@ from .model import Agent, Team, normalize
 WRITE_TOOLS = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 RESERVED = (".guildforge/",)
-# Characters that would let one allowed command run another.
-SHELL_CHAINING = (";", "&", "|", "`", "$(", ">", "<", "\n")
+# Characters that would let one allowed command run another, or let the shell build a
+# flag that the checks below cannot see.
+SHELL_SYNTAX = (";", "&", "|", "`", "$", "(", ")", "{", "}", ">", "<", "\n", "\r",
+                "\u2018", "\u2019", "\u201a", "\u201b", "\u201c", "\u201d", "\u201e")
 
 
 def check(team: Team, agent: Agent, root: Path, tool_name: str, tool_input: dict) -> str | None:
@@ -41,12 +44,25 @@ def check_command(agent: Agent, command: str) -> str | None:
     cmd = command.strip()
     if not agent.commands:
         return f"{agent.name} has no permission to run commands"
-    if any(c in cmd for c in SHELL_CHAINING):
-        return f"{agent.name} may run only single allowlisted commands, without chaining or redirection"
+    if any(c in cmd for c in SHELL_SYNTAX):
+        return (f"{agent.name} may run only single allowlisted commands, without chaining, redirection, "
+                "variables or brackets")
+    try:
+        words = shlex.split(cmd)
+    except ValueError:
+        return f"{agent.name} may not run a command with unbalanced quotes: {cmd}"
+    if any(_writes_a_file(w) for w in words):
+        return f"{agent.name} may not use --output, which writes a file: {cmd}"
     for allowed in agent.commands:
         if cmd == allowed or cmd.startswith(allowed + " "):
             return None
     return f"{agent.name} may run only: {', '.join(agent.commands)}; denied: {cmd}"
+
+
+def _writes_a_file(word: str) -> bool:
+    """git's --output, including the shortened spellings git accepts, such as --outp."""
+    flag = word.split("=", 1)[0]
+    return len(flag) > 2 and flag.startswith("--") and ("--output".startswith(flag) or flag.startswith("--output"))
 
 
 def relative_to_root(root: Path, raw_path: str) -> str | None:

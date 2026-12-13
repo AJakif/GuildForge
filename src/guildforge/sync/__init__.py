@@ -19,7 +19,7 @@ def team_overview(team: Team) -> str:
         "",
         "## GuildForge studio team",
         "",
-        "The human owner (Game Director / Project Owner) has final authority over major creative, "
+        "The human owner (Project Owner) has final authority over major creative, "
         "financial, scope and release decisions. Agents never approve their own deliverables.",
         "",
         "Access rule: every agent may read everything; it writes only to its department's output folder "

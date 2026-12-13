@@ -20,6 +20,10 @@ from . import GENERATED
 AGENTS_DIR = Path(".claude") / "agents"
 
 
+# The hook command ends in `|| exit 2` because Claude Code blocks a tool call only on exit
+# code 2: without it, a missing or crashing `guildforge` would let the call through.
+
+
 def render(team: Team, name: str) -> str:
     agent = team.agents[name]
     front = {
@@ -29,7 +33,7 @@ def render(team: Team, name: str) -> str:
         "hooks": {
             "PreToolUse": [{
                 "matcher": "|".join([*WRITE_TOOLS, *sorted(SHELL_TOOLS)]),
-                "hooks": [{"type": "command", "command": f"guildforge guard {agent.name}"}],
+                "hooks": [{"type": "command", "command": f"guildforge guard {agent.name} || exit 2"}],
             }]
         },
     }

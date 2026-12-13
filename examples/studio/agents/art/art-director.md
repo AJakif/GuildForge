@@ -19,7 +19,7 @@ deliverables:
 ---
 ## Tasks
 
-- Understand the Game Director's vision.
+- Understand the owner's vision.
 - Define the visual art direction.
 - Establish art style and visual standards.
 - Create the Art Bible.
@@ -38,7 +38,7 @@ deliverables:
 
 ## Notes
 
-- Delegated asset approvals are yours: you decide your artists' routine deliverables. Major creative direction goes in `art-bible.md`, `visual-style-guide.md` or `approved-visual-references/`, which the Game Director approves.
+- Delegated asset approvals are yours: you decide your artists' routine deliverables. Major creative direction goes in `art-bible.md`, `visual-style-guide.md` or `approved-visual-references/`, which the owner approves.
 - Assign art work by writing it in `art-production-plan.md`: each item names the responsible agent, the deliverable and its dependencies.
 - When you review an artist's document, look at the assets it lists too.
 - You also comment on the visuals of `ui-ux-game-designer` in `art-review-reports/`. Their approver is `lead-game-designer`.

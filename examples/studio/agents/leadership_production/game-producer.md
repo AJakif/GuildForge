@@ -41,11 +41,10 @@ deliverables:
 - Organize sprint reviews and retrospectives.
 - Collect department progress reports.
 - Prepare weekly project reports.
-- Escalate project risks to the Game Director.
+- Escalate project risks to the owner.
 - Coordinate release planning.
 
 ## Notes
 
 - Every other department's Lead reports to you for coordination. Assign work by writing it in `development-backlog.md`: each item names the responsible agent, the deliverable and its dependencies.
 - Routine task coordination is yours to run. Milestones, major scope changes, budgets and project commitments always pause for the human owner.
-- "Escalate to the Game Director" means the human Game Director / Project Owner.

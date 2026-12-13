@@ -39,6 +39,12 @@ root_option = click.option("--root", "root_path", type=click.Path(file_okay=Fals
 @click.version_option(__version__)
 def main() -> None:
     """GuildForge: run your game studio's AI agents."""
+    # Piped output and hook input on Windows default to a legacy code page, which cannot
+    # hold much of what agents write.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            reconfigure(encoding="utf-8", errors="replace")
 
 
 @main.command("init")

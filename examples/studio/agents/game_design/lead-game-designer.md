@@ -31,9 +31,8 @@ deliverables:
 - Coordinate gameplay balancing.
 - Review player feedback.
 - Identify missing design requirements.
-- Escalate major creative decisions to the Game Director.
+- Escalate major creative decisions to the owner.
 
 ## Notes
 
-- "Escalate to the Game Director" means the human Game Director / Project Owner.
 - When you review another agent's work, check it against the approved game vision and the Game Design Document.
