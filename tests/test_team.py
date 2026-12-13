@@ -1,5 +1,6 @@
 import pytest
 
+from guildforge.guard import check_write
 from guildforge.loader import LoadError, load_team
 from guildforge.validate import validate
 
@@ -26,9 +27,12 @@ def test_starter_team_loads_and_is_valid(team):
         "game-director", "executive-producer", "game-producer",
         "lead-game-designer", "gameplay-designer", "systems-designer", "level-designer",
         "narrative-designer", "game-writer", "ui-ux-game-designer",
+        "technical-lead", "gameplay-programmer", "ai-programmer", "systems-programmer",
+        "multiplayer-backend-programmer", "tools-engine-programmer",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
+    assert team.departments["engineering"].lead == "technical-lead"
     assert validate(team) == []
 
 
@@ -51,6 +55,21 @@ def test_game_design_values(team):
     assert by_path["core-gameplay.md"] == "both"
     assert by_path["gameplay-mechanics/"] == "lead"
     assert team.agents["systems-designer"].commands == []
+
+
+def test_engineering_values(host, team):
+    lead = team.agents["technical-lead"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    assert by_path["software-architecture.md"] == "owner"
+    assert by_path["coding-standards.md"] == "none"
+    gp = team.agents["gameplay-programmer"]
+    assert gp.reports_to == "technical-lead"
+    by_path = {d.path: gp.approval_for(d) for d in gp.deliverables}
+    assert by_path["feature-implementation/"] == "lead"
+    assert by_path["design-change-proposals/"] == "both"
+    assert check_write(team, gp, host, "src/player.py") is None
+    assert check_write(team, gp, host, "docs/game_design/core-gameplay.md") is not None
 
 
 def test_member_may_report_through_a_member(host):

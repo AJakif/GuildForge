@@ -2,7 +2,7 @@
 
 # 🎮 The studio team
 
-The starter studio team has **2 departments and 10 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
+The starter studio team has **3 departments and 16 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
 
 ```mermaid
 flowchart TD
@@ -24,6 +24,15 @@ flowchart TD
         wr["game-writer"]
     end
 
+    subgraph eng["Engineering"]
+        tl["technical-lead ★"]
+        gpl["gameplay-programmer"]
+        aip["ai-programmer"]
+        syp["systems-programmer"]
+        mp["multiplayer-backend-programmer"]
+        tools["tools-engine-programmer"]
+    end
+
     owner --> gd
     gd --> ep
     gd --> gp
@@ -34,6 +43,12 @@ flowchart TD
     lgd --> nar
     lgd --> ux
     nar --> wr
+    gp --> tl
+    tl --> gpl
+    tl --> aip
+    tl --> syp
+    tl --> mp
+    tl --> tools
 ```
 
 ★ Department lead. Arrows show who reports to whom.
@@ -44,6 +59,7 @@ flowchart TD
 |---|---|---|
 | 🧭 [Leadership & Production](departments/leadership-production.md) | `game-director`, `executive-producer`, `game-producer` | `game-director` |
 | 🎲 [Game Design](departments/game-design.md) | `lead-game-designer`, `gameplay-designer`, `systems-designer`, `level-designer`, `narrative-designer`, `game-writer`, `ui-ux-game-designer` | `lead-game-designer` |
+| 🛠️ [Engineering](departments/engineering.md) | `technical-lead`, `gameplay-programmer`, `ai-programmer`, `systems-programmer`, `multiplayer-backend-programmer`, `tools-engine-programmer` | `technical-lead` |
 
 ## How a team is organized
 
