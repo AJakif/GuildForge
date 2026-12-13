@@ -29,9 +29,30 @@ def record(team: Team, agent: Agent, root: Path, data: dict) -> list[Record]:
     return _record_needs_input(agent, root, run, data.get("last_assistant_message") or "")
 
 
-def _record_write(team: Team, agent: Agent, root: Path, run: str, data: dict) -> list[Record]:
+def unrecorded_warning(team: Team, agent: Agent, root: Path, data: dict) -> str | None:
+    """What to tell an agent that wrote a file in its output folder which gets no approval record."""
+    if data.get("hook_event_name") != "PostToolUse":
+        return None
+    rel = _written_path(root, data)
+    # Files in a write scope, such as code and assets, are never recorded, so they are not news.
+    if rel is None or not rel.startswith(team.writable_paths(agent)[0]):
+        return None
+    found = team.find_deliverable(rel)
+    if found and found[0].name == agent.name:
+        return None
+    listed = ", ".join(path for path, _ in team.deliverable_paths(agent))
+    return (f"{rel} is not one of your deliverables, so it was not recorded and cannot be reviewed or approved. "
+            f"Your deliverables are: {listed or 'none'}. If this work needs approval, write it as one of them; "
+            "otherwise say in your report that it is not recorded.")
+
+
+def _written_path(root: Path, data: dict) -> str | None:
     key = WRITE_TOOLS.get(data.get("tool_name", ""))
-    rel = relative_to_root(root, (data.get("tool_input") or {}).get(key, "")) if key else None
+    return relative_to_root(root, (data.get("tool_input") or {}).get(key, "")) if key else None
+
+
+def _record_write(team: Team, agent: Agent, root: Path, run: str, data: dict) -> list[Record]:
+    rel = _written_path(root, data)
     if rel is None:
         return []
     cur = Store(root).current().get(rel)
