@@ -10,6 +10,7 @@ from click.testing import CliRunner
 from guildforge.approvals import ApprovalError, Record, Store
 from guildforge.cli import main
 from guildforge.guard import check
+from guildforge.hooks import guard_session
 from guildforge.init import init
 from guildforge.prompt import NEEDS_INPUT_MARKER, build_prompt
 from guildforge.review import parse_decision
@@ -271,3 +272,137 @@ def test_piped_output_survives_non_latin_text(host):
                           capture_output=True, env=env)
     assert done.returncode == 0, done.stderr
     assert "\u2192" in done.stdout.decode("utf-8")
+
+
+# --- Claude Code orchestration ----------------------------------------------------------
+
+def _hook(host, args, payload):
+    payload = {"cwd": str(host), **payload}
+    return subprocess.run([sys.executable, "-m", "guildforge.cli", *args],
+                          input=json.dumps(payload), capture_output=True, text=True)
+
+
+def _wrote(host, agent, path, run="run-1"):
+    done = _hook(host, ["record", agent], {"hook_event_name": "PostToolUse", "agent_id": run,
+                                           "tool_name": "Write", "tool_input": {"file_path": str(host / path)}})
+    assert done.returncode == 0, done.stderr
+
+
+def _stopped(host, agent, message, run="run-1"):
+    done = _hook(host, ["record", agent], {"hook_event_name": "SubagentStop", "agent_id": run,
+                                           "last_assistant_message": message})
+    assert done.returncode == 0, done.stderr
+
+
+def test_synced_agent_writes_are_recorded_once_per_run(host):
+    roadmap = "docs/leadership_production/project-roadmap.md"
+    _wrote(host, "game-producer", roadmap)
+    _wrote(host, "game-producer", roadmap)
+    _wrote(host, "game-producer", "docs/leadership_production/development-backlog.md")
+    _wrote(host, "game-producer", "docs/leadership_production/notes.md")
+    store = Store(host)
+    assert [(r.status, r.run) for r in store.history()] == [("submitted", "run-1"), ("working", "run-1")]
+    # An edit after a decision is a new submission.
+    store.decide(roadmap, approve=True)
+    _wrote(host, "game-producer", roadmap)
+    assert store.current()[roadmap].status == "submitted"
+
+
+def test_needs_input_marks_only_this_run(host):
+    plan, roadmap = "docs/leadership_production/project-plan.md", "docs/leadership_production/project-roadmap.md"
+    _wrote(host, "game-producer", plan, run="earlier")
+    _wrote(host, "game-producer", roadmap)
+    _stopped(host, "game-producer", f"Draft.\n{NEEDS_INPUT_MARKER} team size, from the owner")
+    current = Store(host).current()
+    assert current[roadmap].status == "needs-input" and "team size" in current[roadmap].reason
+    assert current[plan].status == "submitted"
+
+
+def test_record_hook_fails_loudly_for_an_unknown_agent(host):
+    assert _hook(host, ["record", "nobody"], {"hook_event_name": "Stop"}).returncode == 2
+
+
+def test_old_records_still_load(host):
+    store = Store(host)
+    store.file.parent.mkdir(parents=True, exist_ok=True)
+    store.file.write_text(json.dumps({"path": "a.md", "agent": "x", "status": "submitted", "approval": "owner",
+                                      "by": "x", "reason": "", "at": "2026-12-12"}) + "\n", encoding="utf-8")
+    assert store.history()[0].run == ""
+
+
+def _verdict(command, **extra):
+    verdict = guard_session({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": ".", **extra})
+    return verdict and verdict[0]
+
+
+@pytest.mark.parametrize("command", [
+    "guildforge approve docs/x.md",
+    'guildforge reject docs/x.md --reason "too long"',
+    "cd game && .venv/Scripts/guildforge.exe approve docs/x.md",
+    "python -m guildforge.cli approve docs/x.md",
+    '& "C:\\tools\\guildforge.exe" reject docs/x.md',
+    "guildforge \\\n approve docs/x.md",
+    "echo {} >> .guildforge/approvals.jsonl",
+])
+def test_session_decisions_ask_the_owner_and_agents_are_denied(command):
+    assert _verdict(command) == "ask"
+    assert _verdict(command, permission_mode="auto") == "ask"
+    assert _verdict(command, permission_mode="bypassPermissions") == "deny"
+    assert _verdict(command, agent_id="a1", agent_type="game-producer") == "deny"
+    assert _verdict(command, agent_type="game-producer") == "deny"
+
+
+@pytest.mark.parametrize("command", [
+    "guildforge status", "guildforge review docs/x.md", "guildforge review docs/approve.md",
+    "git log --oneline", "echo approve",
+])
+def test_session_leaves_other_commands_alone(command):
+    assert _verdict(command) is None
+    assert _verdict(command, agent_id="a1") is None
+
+
+def test_session_guard_protects_records(host):
+    def write(path):
+        return _hook(host, ["guard-session"], {"tool_name": "Write", "tool_input": {"file_path": path}})
+
+    assert json.loads(write(".guildforge/approvals.jsonl").stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    ok = write("src/x.py")
+    assert ok.returncode == 0 and ok.stdout == ""
+
+
+def test_sync_adds_skill_and_settings_hook(team, host):
+    settings = host / ".claude/settings.json"
+    settings.parent.mkdir(parents=True)
+    mine = {"matcher": "Bash", "hooks": [{"type": "command", "command": "my-check"}]}
+    settings.write_text(json.dumps({"model": "x", "hooks": {"PreToolUse": [mine]}}), encoding="utf-8")
+    sync(host, team)
+    first = settings.read_text(encoding="utf-8")
+    assert settings not in sync(host, team)
+    assert settings.read_text(encoding="utf-8") == first
+    data = json.loads(first)
+    assert data["model"] == "x" and data["hooks"]["PreToolUse"][0] == mine
+    assert [h["command"] for e in data["hooks"]["PreToolUse"] for h in e["hooks"]] == \
+        ["my-check", "guildforge guard-session"]
+    skill = (host / ".claude/skills/forge/SKILL.md").read_text(encoding="utf-8")
+    front = yaml.safe_load(skill.split("---\n")[1])
+    assert front["name"] == "forge" and front["disable-model-invocation"] is True
+    assert "$ARGUMENTS" in skill
+
+
+@pytest.mark.parametrize("broken", ["{not json", "[]", '{"hooks": []}'])
+def test_sync_writes_nothing_over_broken_settings(host, broken):
+    settings = host / ".claude/settings.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(broken, encoding="utf-8")
+    out = CliRunner().invoke(main, ["sync", "--root", str(host)])
+    assert out.exit_code == 1 and "Nothing was written" in out.output
+    assert settings.read_text(encoding="utf-8") == broken
+    assert not (host / ".claude/agents").exists()
+
+
+def test_sync_keeps_a_hand_written_forge_skill(team, host):
+    skill = host / ".claude/skills/forge/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("mine", encoding="utf-8")
+    sync(host, team)
+    assert skill.read_text(encoding="utf-8") == "mine"
