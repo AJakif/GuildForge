@@ -18,8 +18,18 @@ An agent gets only the permissions its work needs, from this set:
 | Write only to own folders | Enforced (hook) | Enforced by a `guildforge guard` hook if the folder is trusted. Also stated in the prompt. |
 | Only allowlisted commands | Enforced (hook) | Same as above |
 | Reviewer changes nothing during `guildforge review` | Enforced (read-only tools) | Not applicable |
-| Never approve own work | Enforced (records are written only by GuildForge) | Stated in the prompt. `.guildforge/` writes are blocked by the guard. |
+| Never approve own work | Enforced (records are written only by GuildForge) | Agents are denied `approve` and `reject`; the main session asks you first. `.guildforge/` writes are blocked. |
 
 **Claude Code setup:** trust the project folder (run Claude Code in it once and accept the dialog), or Claude Code skips the hook and nothing is enforced. Keep `guildforge` on the PATH: if it is missing, the hook blocks every write and command.
+
+**Your decisions in Claude Code:** `sync` adds a `guildforge guard-session` hook to `.claude/settings.json`.
+
+| Who runs `guildforge approve` or `reject` | What happens |
+|---|---|
+| The main session | Claude Code asks you to confirm, also in auto mode |
+| A subagent, or a session started with `--agent` | Denied |
+| Any session in bypass permissions mode | Denied |
+
+This stops accidents and ordinary agent behaviour. It is not a security boundary: a deliberately disguised command could get past it. Unlike the agents' hook, it does not block anything when `guildforge` is missing from the PATH, so keep it there.
 
 In Claude Code, synced agents run on Claude Code's model. `guildforge run` always uses Claude.

@@ -9,8 +9,18 @@ pip install git+https://github.com/AJakif/GuildForge
 cd your-game
 guildforge init          # copies the starter studio team; never overwrites files
 guildforge check         # validates the team
-guildforge sync          # writes .claude/agents/*.md and a team section in AGENTS.md
+guildforge sync          # writes agents, the /forge skill, a settings hook and AGENTS.md
 ```
+
+## Work in Claude Code
+
+After `guildforge sync`, type this in Claude Code:
+
+```
+/forge draft the roadmap and backlog from docs/mvp/game-concept.md
+```
+
+It delegates, reviews and asks you for decisions: see [how it works](how-it-works.md#in-claude-code).
 
 ## Run an agent
 

@@ -42,7 +42,7 @@ More departments are on the way. See the [whole team at a glance](guide/studio-t
 
 | Platform | Status | How you use it |
 |---|---|---|
-| **Claude Code** | ✅ Supported | Native agents, created by `guildforge sync` |
+| **Claude Code** | ✅ Supported | `/forge`, with native agents and approvals, after `guildforge sync` |
 | **Any terminal** | ✅ Supported | `guildforge run`, on your Claude Code login |
 | **Codex** | 🚧 Planned | For now, `guildforge run` in its terminal |
 | **OpenCode** | 🚧 Planned | For now, `guildforge run` in its terminal |
@@ -64,6 +64,8 @@ guildforge run game-producer "Draft the roadmap and backlog from docs/mvp/game-c
 ```
 
 Then review and approve the work: see [all commands](guide/commands.md).
+
+Prefer to stay in Claude Code? After `sync`, type `/forge` and what you want. It delegates, reviews and asks you to approve.
 
 ## 📚 Learn more
 

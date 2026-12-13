@@ -78,11 +78,16 @@ def check(root_path: str | None) -> None:
 def sync(root_path: str | None) -> None:
     """Generate each target tool's agent config from agents/."""
     from .sync import write_agents_md
+    from .sync.claude_code import SyncError
     from .sync.claude_code import sync as sync_claude_code
 
     root = _root(root_path)
     team = _team(root)
-    for p in sync_claude_code(root, team):
+    try:
+        written = sync_claude_code(root, team)
+    except SyncError as e:
+        raise click.ClickException(str(e))
+    for p in written:
         click.echo(f"wrote {p.relative_to(root).as_posix()}")
     click.echo(f"wrote {write_agents_md(root, team).relative_to(root).as_posix()}")
 
@@ -236,20 +241,51 @@ def guard(agent: str) -> None:
     """Claude Code PreToolUse hook: reads the hook JSON on stdin, exits 2 to deny."""
     from .guard import check as guard_check
 
+    data, team, root = _hook_input("guard", agent)
+    reason = guard_check(team, team.agents[agent], root, data.get("tool_name", ""), data.get("tool_input") or {})
+    if reason:
+        click.echo(f"GuildForge guard: {reason}", err=True)
+        sys.exit(2)
+
+
+@main.command(hidden=True)
+@click.argument("agent")
+def record(agent: str) -> None:
+    """Claude Code PostToolUse and Stop hook: records a synced agent's deliverables."""
+    from .hooks import record as record_hook
+
+    data, team, root = _hook_input("record", agent)
+    record_hook(team, team.agents[agent], root, data)
+
+
+@main.command("guard-session", hidden=True)
+def guard_session_cmd() -> None:
+    """Claude Code PreToolUse hook for the whole project: the owner confirms every decision."""
+    from .hooks import guard_session
+
+    verdict = guard_session(json.load(sys.stdin))
+    if verdict:
+        decision, reason = verdict
+        click.echo(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": decision,
+            "permissionDecisionReason": f"GuildForge: {reason}",
+        }}))
+
+
+def _hook_input(hook: str, agent: str) -> tuple[dict, Team, Path]:
+    """The hook JSON on stdin and the team it applies to; exits 2 if either is unusable."""
     data = json.load(sys.stdin)
     root = find_root(Path(data.get("cwd") or "."))
     try:
         team = load_team(root)
     except LoadError as e:
-        click.echo(f"GuildForge guard: {e}", err=True)
+        click.echo(f"GuildForge {hook}: {e}", err=True)
         sys.exit(2)
     if agent not in team.agents:
-        click.echo(f"GuildForge guard: unknown agent '{agent}'", err=True)
+        click.echo(f"GuildForge {hook}: unknown agent '{agent}'", err=True)
         sys.exit(2)
-    reason = guard_check(team, team.agents[agent], root, data.get("tool_name", ""), data.get("tool_input") or {})
-    if reason:
-        click.echo(f"GuildForge guard: {reason}", err=True)
-        sys.exit(2)
+    return data, team, root
 
 
 if __name__ == "__main__":

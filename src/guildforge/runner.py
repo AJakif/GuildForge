@@ -37,7 +37,8 @@ class RunResult:
     error: str | None = None
 
 
-def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], final_text: str) -> list[Record]:
+def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], final_text: str,
+                   run: str = "") -> list[Record]:
     """Record approval state for each deliverable the agent wrote."""
     store = Store(root)
     needs_input = NEEDS_INPUT_MARKER in final_text
@@ -59,7 +60,7 @@ def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], fin
         else:
             status = "submitted"
         records.append(store.add(Record(path=path, agent=agent.name, status=status, approval=approval,
-                                        by=agent.name, reason=reason if status == "needs-input" else "")))
+                                        by=agent.name, reason=reason if status == "needs-input" else "", run=run)))
     return records
 
 

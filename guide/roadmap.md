@@ -13,6 +13,7 @@ GuildForge is in early development (0.1).
 - [x] `guildforge run` on your Claude Code login
 - [x] Approvals and the review step
 - [x] Claude Code sync
+- [x] Orchestration and approval inside Claude Code (`/forge`)
 
 ## Coming
 

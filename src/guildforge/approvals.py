@@ -22,6 +22,7 @@ class Record:
     by: str  # who caused this event: an agent name or "owner"
     reason: str = ""
     at: str = ""
+    run: str = ""  # the Claude Code subagent run that submitted it
 
 
 class ApprovalError(Exception):
