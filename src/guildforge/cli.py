@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 
 from . import __version__
-from .approvals import ApprovalError, Store
+from .approvals import ApprovalError, NoRecord, Store, explain_no_record
 from .loader import LoadError, find_root, load_team
 from .model import Team
 from .validate import validate
@@ -146,6 +146,8 @@ def review(path: str, root_path: str | None, max_turns: int) -> None:
     store = Store(root)
     try:
         record = store.awaiting_review(rel)
+    except NoRecord as e:
+        raise click.ClickException(explain_no_record(team, e.path))
     except ApprovalError as e:
         raise click.ClickException(str(e))
     author = team.agents.get(record.agent)
@@ -212,6 +214,13 @@ def _decide(path: str, approve: bool, reason: str, root_path: str | None) -> Non
     root = _root(root_path)
     try:
         r = Store(root).decide(_relative(root, path), approve=approve, reason=reason)
+    except NoRecord as e:
+        # The team is loaded only to explain: a broken definition must not block a decision.
+        try:
+            message = explain_no_record(load_team(root), e.path)
+        except LoadError:
+            message = str(e)
+        raise click.ClickException(message)
     except ApprovalError as e:
         raise click.ClickException(str(e))
     click.echo(f"{r.status}: {r.path}")
@@ -253,9 +262,16 @@ def guard(agent: str) -> None:
 def record(agent: str) -> None:
     """Claude Code PostToolUse and Stop hook: records a synced agent's deliverables."""
     from .hooks import record as record_hook
+    from .hooks import unrecorded_warning
 
     data, team, root = _hook_input("record", agent)
     record_hook(team, team.agents[agent], root, data)
+    warning = unrecorded_warning(team, team.agents[agent], root, data)
+    if warning:
+        click.echo(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": f"GuildForge: {warning}",
+        }}))
 
 
 @main.command("guard-session", hidden=True)

@@ -49,7 +49,9 @@ The session becomes the **Orchestrator**:
 3. It tells you what waits for you. Answer in your own words, such as "approve the roadmap".
 4. It runs `guildforge approve` or `reject`, and Claude Code asks you to confirm. Your confirmation is the decision.
 
-Not recorded: deliverables the main session edits itself, and files written through a shell command.
+Only listed deliverables, the ones in an agent's definition, are recorded, so only they can be reviewed or approved. An agent that writes another file in its department's output folder is told that it was not recorded.
+
+Also not recorded: deliverables the main session edits itself, and files written through a shell command.
 
 ## Access rule
 

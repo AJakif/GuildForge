@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .model import OWNER, normalize
+from .model import OWNER, Team, normalize
 
 STATUSES = ("working", "submitted", "needs-input", "approved", "rejected")
 RECORDS = Path(".guildforge") / "approvals.jsonl"
@@ -27,6 +27,28 @@ class Record:
 
 class ApprovalError(Exception):
     pass
+
+
+class NoRecord(ApprovalError):
+    """Nothing was ever recorded for this path."""
+
+    def __init__(self, path: str):
+        super().__init__(f"no record for {path}. Run 'guildforge status' to see what is waiting.")
+        self.path = path
+
+
+def explain_no_record(team: Team, path: str) -> str:
+    """Why PATH has no record, and what to do about it."""
+    found = team.find_deliverable(path)
+    if not found:
+        return (f"no record for {path}: it is not a listed deliverable, so it cannot be reviewed or approved. "
+                "Have its author write it as one of their deliverables, or add it to their definition "
+                "in agents/ and run 'guildforge sync'.")
+    name = found[0].name
+    return (f"no record for {path}: it is {name}'s deliverable, but no recorded run has written it. "
+            f"Have {name} write it through /forge or 'guildforge run'; edits by the main session or a shell "
+            f"command are not recorded. If {name} did write it, run 'guildforge sync' and start a new "
+            "Claude Code session.")
 
 
 class Store:
@@ -64,7 +86,7 @@ class Store:
         path = normalize(path)
         cur = self.current().get(path)
         if cur is None:
-            raise ApprovalError(f"no record for {path}. Run 'guildforge status' to see what is waiting.")
+            raise NoRecord(path)
         if cur.approval not in ("lead", "both"):
             raise ApprovalError(f"{path} has approval '{cur.approval}'; only 'lead' and 'both' are reviewed")
         if cur.status != "submitted":
@@ -91,7 +113,7 @@ class Store:
         path = normalize(path)
         cur = self.current().get(path)
         if cur is None:
-            raise ApprovalError(f"no record for {path}. Run 'guildforge status' to see what is waiting.")
+            raise NoRecord(path)
         if cur.approval == "none":
             raise ApprovalError(f"{path} is a working document; it is never approved")
         if cur.status not in ("submitted", "needs-input", "rejected", "approved"):

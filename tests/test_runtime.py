@@ -318,6 +318,34 @@ def test_needs_input_marks_only_this_run(host):
     assert current[plan].status == "submitted"
 
 
+def test_record_hook_warns_about_an_unlisted_file(host):
+    def wrote(agent, path):
+        done = _hook(host, ["record", agent], {"hook_event_name": "PostToolUse", "agent_id": "run-1",
+                                               "tool_name": "Write", "tool_input": {"file_path": str(host / path)}})
+        assert done.returncode == 0, done.stderr
+        return done.stdout and json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    unlisted = wrote("lead-game-designer", "docs/game_design/concept-review.md")
+    assert "not recorded" in unlisted and "docs/game_design/design-review-reports/" in unlisted
+    assert "not recorded" in wrote("gameplay-designer", "docs/game_design/gameplay-overview.md")
+    assert wrote("lead-game-designer", "docs/game_design/design-review-reports/concept-review.md") == ""
+    assert wrote("game-producer", "docs/leadership_production/development-backlog.md") == ""
+    assert wrote("gameplay-programmer", "src/player.py") == ""
+    assert list(Store(host).current()) == ["docs/game_design/design-review-reports/concept-review.md",
+                                           "docs/leadership_production/development-backlog.md"]
+
+
+@pytest.mark.parametrize("args", [["review"], ["approve"], ["reject", "--reason", "no"]])
+def test_missing_record_says_why(host, args):
+    def error(path):
+        out = CliRunner().invoke(main, [*args, str(host / path), "--root", str(host)])
+        assert out.exit_code == 1
+        return out.output
+
+    assert "not a listed deliverable" in error("docs/game_design/concept-review.md")
+    assert "gameplay-designer's deliverable" in error("docs/game_design/core-gameplay.md")
+
+
 def test_record_hook_fails_loudly_for_an_unknown_agent(host):
     assert _hook(host, ["record", "nobody"], {"hook_event_name": "Stop"}).returncode == 2
 
