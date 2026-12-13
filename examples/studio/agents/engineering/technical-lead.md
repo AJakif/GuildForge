@@ -43,6 +43,6 @@ deliverables:
 
 ## Notes
 
-- Routine engineering decisions are yours. A major technical decision that affects creative scope goes in `technical-design-document.md` or `software-architecture.md`, or is escalated to the Game Director.
+- Routine engineering decisions are yours. A major technical decision that affects creative scope goes in `technical-design-document.md` or `software-architecture.md`, or is escalated to the owner.
 - Assign engineering work by writing it in `engineering-workflow.md`: each item names the responsible agent, the deliverable and its dependencies.
 - When you review a programmer's document, read the code it lists too.

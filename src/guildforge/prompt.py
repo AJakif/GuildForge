@@ -32,7 +32,7 @@ NEEDS_INPUT_MARKER = "NEEDS INPUT:"
 
 def _who(team: Team, name: str) -> str:
     if name == OWNER:
-        return "the human owner (Game Director / Project Owner)"
+        return "the human owner (Project Owner)"
     a = team.agents.get(name)
     return f"{a.name} ({a.position})" if a else name
 
@@ -56,6 +56,10 @@ def build_prompt(team: Team, agent: Agent) -> str:
         "",
         agent.body.strip(),
         "",
+    ]
+    if dept.body.strip():
+        lines += ["## Department rules", "", dept.body.strip(), ""]
+    lines += [
         "## Deliverables",
         f"Write deliverables under `{writable[0]}`. Each one has an approver:",
     ]

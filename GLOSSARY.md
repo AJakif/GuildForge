@@ -20,7 +20,7 @@ Every agent in a team is described by these five fields.
 | **Department** | A named group of agents that owns one area of work, such as design. Each department has an output folder. |
 | **Lead** | The single agent at the head of a department. It assigns work within the department. Members report to it, directly or through another member, and it reviews the deliverables of those who report to it. |
 | **Reviewer** | The agent named in Reports to, when it decides a `lead` deliverable or reviews a `both` one. It reviews with read-only tools. |
-| **Owner** | The human at the top of the hierarchy, such as the game director or project owner. The owner gives final approval on major creative, financial, scope and release decisions. |
+| **Owner** | The human at the top of the hierarchy, such as the project owner. `game-director` is an agent below the owner. The owner gives final approval on major creative, financial, scope and release decisions. |
 | **Reports to** | The agent above this one in the hierarchy, or `owner`. It coordinates the agent's work. It approves the agent's work only when Approval says so. |
 | **Escalation** | Sending a big or critical decision up to the owner, whatever the reporting line. |
 | **Responsible agent** | The one agent that owns a deliverable. Every deliverable has exactly one. |

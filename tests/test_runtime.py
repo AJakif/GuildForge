@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -6,7 +7,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from guildforge.approvals import ApprovalError, Store
+from guildforge.approvals import ApprovalError, Record, Store
 from guildforge.cli import main
 from guildforge.guard import check
 from guildforge.init import init
@@ -85,7 +86,7 @@ def test_claude_code_render(team):
     assert front["tools"] == "Read, Glob, Grep, Write, Edit, WebSearch, WebFetch"
     hook = front["hooks"]["PreToolUse"][0]
     assert "Write" in hook["matcher"] and "Bash" in hook["matcher"]
-    assert hook["hooks"][0]["command"] == "guildforge guard game-producer"
+    assert hook["hooks"][0]["command"] == "guildforge guard game-producer || exit 2"
     assert "Do not edit" in text
 
 
@@ -236,3 +237,37 @@ def test_guard_command_exit_codes(host):
     assert ok.returncode == 0
     denied = _guard(host, "game-producer", {"tool_name": "Write", "tool_input": {"file_path": str(host / "src/x.py")}})
     assert denied.returncode == 2 and "may write only" in denied.stderr
+
+
+@pytest.mark.parametrize("command", [
+    "git diff --output=.guildforge/approvals.jsonl",
+    "git log --output approvals.jsonl",
+    "git diff --outp=x",
+    'git diff "--out"put=x',
+    "git diff $'--output=x'",
+    'git diff ("--output=x")',
+    "git diff --{output=x,stat}",
+    "git diff 'unclosed",
+])
+def test_guard_denies_commands_that_could_write(team, host, command):
+    assert check(team, team.agents["technical-lead"], host, "Bash", {"command": command}) is not None
+
+
+@pytest.mark.parametrize("command", ["git diff --stat", "git log --oneline -5", 'git log --grep="fix output"'])
+def test_guard_allows_ordinary_arguments(team, host, command):
+    assert check(team, team.agents["technical-lead"], host, "Bash", {"command": command}) is None
+
+
+def test_prompt_includes_department_rules(team):
+    assert "You can write text files only" in build_prompt(team, team.agents["concept-artist"])
+    assert "not the owner" in build_prompt(team, team.agents["gameplay-programmer"])
+
+
+def test_piped_output_survives_non_latin_text(host):
+    Store(host).add(Record(path="docs/x.md", agent="game-producer", status="submitted", approval="owner",
+                           by="game-producer", reason="roadmap \u2192 backlog"))
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    done = subprocess.run([sys.executable, "-m", "guildforge.cli", "status", "--root", str(host)],
+                          capture_output=True, env=env)
+    assert done.returncode == 0, done.stderr
+    assert "\u2192" in done.stdout.decode("utf-8")

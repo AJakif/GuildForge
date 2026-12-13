@@ -5,7 +5,7 @@
 
 ## GuildForge studio team
 
-The human owner (Game Director / Project Owner) has final authority over major creative, financial, scope and release decisions. Agents never approve their own deliverables.
+The human owner (Project Owner) has final authority over major creative, financial, scope and release decisions. Agents never approve their own deliverables.
 
 Access rule: every agent may read everything; it writes only to its department's output folder and its own write scope. Approval state lives in `.guildforge/approvals.jsonl` (see `guildforge status`).
 

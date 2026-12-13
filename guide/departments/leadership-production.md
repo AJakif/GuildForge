@@ -8,7 +8,7 @@ Owns overall game direction, creative governance, project planning, resource coo
 
 | Agent | Position | Role | Reports to | Approval | Key deliverables |
 |---|---|---|---|---|---|
-| `game-director` ★ | Game Director (advisory to you) | Overall Creative Authority | you | `owner` | Game vision, creative direction and guidelines, feature approval records |
+| `game-director` ★ | Game Director (advises you; nothing it says counts without your approval) | Overall Creative Authority | you | `owner` | Game vision, creative direction and guidelines, feature approval records |
 | `executive-producer` | Executive Producer | Studio and Business Oversight | `game-director` | `owner` | Budget and resource plan, staffing plan, business risk register |
 | `game-producer` | Game Producer / Project Manager | Project Planning and Delivery | `game-director` | `owner` ¹ | Roadmap, project plan, work breakdown structure, backlog |
 
