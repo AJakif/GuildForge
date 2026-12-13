@@ -29,10 +29,13 @@ def test_starter_team_loads_and_is_valid(team):
         "narrative-designer", "game-writer", "ui-ux-game-designer",
         "technical-lead", "gameplay-programmer", "ai-programmer", "systems-programmer",
         "multiplayer-backend-programmer", "tools-engine-programmer",
+        "art-director", "concept-artist", "2d-artist", "3d-character-artist",
+        "environment-artist", "animator", "technical-artist", "vfx-artist",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
     assert team.departments["engineering"].lead == "technical-lead"
+    assert team.departments["art"].lead == "art-director"
     assert validate(team) == []
 
 
@@ -70,6 +73,23 @@ def test_engineering_values(host, team):
     assert by_path["design-change-proposals/"] == "both"
     assert check_write(team, gp, host, "src/player.py") is None
     assert check_write(team, gp, host, "docs/game_design/core-gameplay.md") is not None
+
+
+def test_art_values(host, team):
+    lead = team.agents["art-director"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    assert by_path["art-bible.md"] == "owner"
+    assert by_path["approved-visual-references/"] == "owner"
+    assert by_path["art-production-plan.md"] == "none"
+    concept = team.agents["concept-artist"]
+    assert concept.reports_to == "art-director"
+    by_path = {d.path: concept.approval_for(d) for d in concept.deliverables}
+    assert by_path["mood-boards/"] == "lead"
+    assert by_path["visual-identity-proposals/"] == "both"
+    assert check_write(team, concept, host, "assets/art/concepts/hero.svg") is None
+    assert check_write(team, concept, host, "src/player.py") is not None
+    assert check_write(team, team.agents["technical-artist"], host, "src/import_tool.py") is None
 
 
 def test_member_may_report_through_a_member(host):
@@ -146,6 +166,6 @@ def test_missing_field_and_frontmatter(host):
 
 
 def test_department_needs_file(host):
-    (host / "agents" / "art").mkdir()
+    (host / "agents" / "empty").mkdir()
     with pytest.raises(LoadError, match="_department.md"):
         load_team(host)

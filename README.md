@@ -34,6 +34,7 @@
 | 🧭 [Leadership & Production](guide/departments/leadership-production.md) | Direction, planning and delivery | `game-director` | 3 |
 | 🎲 [Game Design](guide/departments/game-design.md) | Mechanics, systems, levels and story | `lead-game-designer` | 7 |
 | 🛠️ [Engineering](guide/departments/engineering.md) | Architecture, code and technical stability | `technical-lead` | 6 |
+| 🎨 [Art and Visual Production](guide/departments/art.md) | Visual identity, assets, animation and effects | `art-director` | 8 |
 
 More departments are on the way. See the [whole team at a glance](guide/studio-team.md).
 

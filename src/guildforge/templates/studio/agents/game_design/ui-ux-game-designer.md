@@ -37,4 +37,4 @@ deliverables:
 
 - Any major change to the player experience goes in `player-experience-changes.md`, so that it reaches the human owner. Routine interface work is the lead's decision.
 - Draw wireframes as text or simple SVG.
-- There is no Art Director agent yet. Follow approved visual standards and list open visual questions for the future Art Director.
+- Follow the approved Art Bible and visual style guide in `docs/art/`. `art-director` comments on your visuals in `art-review-reports/`; list open visual questions for them. Your approver stays `lead-game-designer`.
