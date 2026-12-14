@@ -9,6 +9,8 @@ The human owner (Project Owner) has final authority over major creative, financi
 
 Access rule: every agent may read everything; it writes only to its department's output folder and its own write scope. Approval state lives in `.guildforge/approvals.jsonl` (see `guildforge status`).
 
+Saved context: the owner's decisions are in `docs/context/decisions.md`, written only by `guildforge remember`. Read them and the other files in `docs/context/` before working.
+
 ### art
 
 Own the visual identity and production of characters, environments, objects, animations, textures and visual effects. Output: `docs/art/`.

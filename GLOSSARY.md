@@ -42,6 +42,14 @@ Every agent in a team is described by these five fields.
 | **Standard workflow** | The ten steps every agent follows: receive the assignment, read the docs, understand requirements, identify missing information, execute, produce the deliverable, self-review, submit, incorporate feedback, and mark approved only after authorization. |
 | **Approval record** | One event in `.guildforge/approvals.jsonl`: a deliverable's status (`working`, `submitted`, `needs-input`, `approved` or `rejected`), the responsible agent, the approver, a reason and a time. Only the engine writes these. A `both` deliverable the Reviewer has passed stays `submitted`, with the Reviewer as the approver, until the owner decides. |
 
+## Context and interviews
+
+| Term | Meaning |
+|---|---|
+| **Context** | What every agent is given before it works: the owner's decisions, the files in `docs/context/`, the files listed in `guildforge.toml`, and Claude Code's memory of the project as background. |
+| **Decision** | An interview answer or a note from the owner, saved in `docs/context/decisions.md` by `guildforge remember`. Agents follow it. It is not an approval of a deliverable. |
+| **Interview** | Questions an agent asks the owner before working, each with 3 to 4 options and the recommended one first. The owner may pick another or answer in their own words. |
+
 ## System parts
 
 | Term | Meaning |

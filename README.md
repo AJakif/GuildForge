@@ -24,6 +24,7 @@
 - 🏛️ **A studio, not a chatbot.** Agents belong to departments, report up a clear line and own their deliverables.
 - 📝 **Define each agent once.** One Markdown file per agent, in your repo, yours to edit.
 - ✅ **You stay in charge.** Major creative, financial, scope and release decisions wait for you.
+- ❓ **Asks, doesn't guess.** Agents interview you with options and a recommendation, and remember your answers.
 - 🔒 **Only what the job needs.** Each agent gets its own limited permissions.
 - 🔑 **No API key.** It runs on your existing Claude Code login.
 

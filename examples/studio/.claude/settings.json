@@ -10,6 +10,16 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "guildforge context-hook"
+          }
+        ]
+      }
     ]
   }
 }

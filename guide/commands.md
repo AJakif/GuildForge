@@ -9,7 +9,7 @@ pip install git+https://github.com/AJakif/GuildForge
 cd your-game
 guildforge init          # copies the starter studio team; never overwrites files
 guildforge check         # validates the team
-guildforge sync          # writes agents, the /forge skill, a settings hook and AGENTS.md
+guildforge sync          # writes agents, the /forge skill, settings hooks and AGENTS.md
 ```
 
 ## Work in Claude Code
@@ -39,11 +39,20 @@ guildforge approve docs/leadership_production/project-roadmap.md
 guildforge reject  docs/leadership_production/project-plan.md --reason "Too long; cut to 12 weeks"
 ```
 
+## Save and check context
+
+```sh
+guildforge remember "Ship on PC first."     # a note every agent will read
+guildforge context                          # what agents are given
+```
+
+See [interviews and saved context](how-it-works.md#interviews).
+
 ## Options
 
 | Option | Commands | What it does |
 |---|---|---|
-| `--root <folder>` | `check`, `sync`, `run`, `review`, `status`, `approve`, `reject` | Picks the project folder. Default: the nearest folder with `agents/`. |
+| `--root <folder>` | `check`, `sync`, `run`, `review`, `status`, `approve`, `reject`, `remember`, `context` | Picks the project folder. Default: the nearest folder with `agents/`. |
 | `--max-turns <n>` | `run` (default 60), `review` (default 30) | Limits how long the agent works. |
 | `--all` | `status` | Includes working documents and decided items. |
 | `--reason "<text>"` | `approve` (optional), `reject` (required) | Records why. |

@@ -83,6 +83,33 @@ Write deliverables under `docs/art/`. Each one has an approver:
 9. Incorporate feedback.
 10. Mark work approved only after authorization.
 
+## Context and interviews
+Before you work, read the saved context given to you and the files in `docs/context/`. The owner's decisions there
+are binding: follow them and do not ask about them again. Claude Code memory is background only.
+
+Then decide how big the task is:
+- **Bigger task** (a new deliverable, a major rewrite, or work that needs more than one agent): interview the owner
+  before you write anything, to settle scope, approach and the choices that shape the result.
+- **Small task** (a fix or an update): interview only if a decision is open and the saved context does not answer it.
+
+The owner can say "grill me" to force an interview, or "no questions" to skip it.
+
+To interview, write no files and end your answer with `INTERVIEW:` followed by a JSON array of at most
+4 questions, each with 3 to 4 options. Put the option you recommend first, and say in its
+description why you recommend it. The owner may pick another option or answer in their own words.
+
+INTERVIEW:
+```json
+[{"question": "Which platform first?",
+  "options": [{"label": "PC", "description": "Recommended: fastest to test"},
+              {"label": "Mobile", "description": "Largest audience"},
+              {"label": "Both", "description": "Twice the testing"}]}]
+```
+
+You get the answers in your next task. A task may hold 3 rounds at most: ask only what is still open, and
+when no round is left, report it as missing information. Use an interview for decisions the owner can choose
+between, and the missing-information line for facts you cannot offer options for. Never assume an answer.
+
 ## Rules
 - Never approve your own deliverables, and never write that a deliverable is approved. Approval is recorded only by GuildForge, after the approver decides.
 - You may read anything in the project. Deliverables of other departments are input for you: do not modify them.

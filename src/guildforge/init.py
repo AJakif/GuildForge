@@ -11,6 +11,14 @@ CONFIG = """\
 [sync]
 # Target tools to generate agent configs for. Supported now: "claude-code".
 targets = ["claude-code"]
+
+[context]
+# Files every agent is given besides docs/context/, such as your decision and session logs.
+# files = ["docs/leadership_production/decision-log.md"]
+files = []
+# Also give agents Claude Code's memory of this project. It can hold personal notes, which an agent
+# could copy into a document you commit: set false to keep it out.
+claude_memory = true
 """
 
 
@@ -41,4 +49,5 @@ def init(root: Path) -> tuple[list[Path], list[Path]]:
     for dept_dir in sorted(p for p in team_src.iterdir() if p.is_dir()):
         keep = root / "docs" / dept_dir.name / ".gitkeep"
         place(keep, lambda d: d.write_text("", encoding="utf-8"))
+    place(root / "docs" / "context" / ".gitkeep", lambda d: d.write_text("", encoding="utf-8"))
     return created, skipped
