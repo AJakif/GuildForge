@@ -10,6 +10,7 @@ GuildForge is in early development (0.1).
 - [x] Game Design department
 - [x] Engineering department
 - [x] Art and Visual Production department
+- [x] Audio department
 - [x] `guildforge run` on your Claude Code login
 - [x] Approvals and the review step
 - [x] Claude Code sync
