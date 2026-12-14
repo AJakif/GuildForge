@@ -75,4 +75,14 @@ Own overall game direction, creative governance, project planning, resource coor
 | `executive-producer` | Executive Producer | `game-director` | Pause for the owner |
 | `game-producer` | Game Producer / Project Manager | `game-director` | Pause for the owner |
 
+### qa
+
+Own functional testing, regression testing, defect reporting, game validation and player experience evaluation. Output: `docs/qa/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `qa-lead` (lead) | QA Lead | `game-producer` | Pause for the owner |
+| `playtester` | Playtester / Game Experience Tester | `qa-lead` | Lead decides |
+| `qa-tester` | QA Tester / QA Engineer | `qa-lead` | Lead decides |
+
 <!-- guildforge:end -->

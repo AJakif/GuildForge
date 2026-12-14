@@ -2,7 +2,7 @@
 
 # 🎮 The studio team
 
-The starter studio team has **5 departments and 29 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
+The starter studio team has **6 departments and 32 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
 
 ```mermaid
 flowchart TD
@@ -52,6 +52,12 @@ flowchart TD
         va["voice-actor"]
     end
 
+    subgraph qa["QA and Playtesting"]
+        qal["qa-lead ★"]
+        qat["qa-tester"]
+        pt["playtester"]
+    end
+
     owner --> gd
     gd --> ep
     gd --> gp
@@ -81,6 +87,9 @@ flowchart TD
     aul --> cmp
     aul --> vd
     vd --> va
+    gp --> qal
+    qal --> qat
+    qal --> pt
 ```
 
 ★ Department lead. Arrows show who reports to whom.
@@ -94,6 +103,7 @@ flowchart TD
 | 🛠️ [Engineering](departments/engineering.md) | `technical-lead`, `gameplay-programmer`, `ai-programmer`, `systems-programmer`, `multiplayer-backend-programmer`, `tools-engine-programmer` | `technical-lead` |
 | 🎨 [Art and Visual Production](departments/art.md) | `art-director`, `concept-artist`, `2d-artist`, `3d-character-artist`, `environment-artist`, `animator`, `technical-artist`, `vfx-artist` | `art-director` |
 | 🎧 [Audio](departments/audio.md) | `audio-lead`, `sound-designer`, `composer`, `voice-director`, `voice-actor` | `audio-lead` |
+| 🧪 [QA and Playtesting](departments/qa.md) | `qa-lead`, `qa-tester`, `playtester` | `qa-lead` |
 
 ## How a team is organized
 

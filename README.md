@@ -37,6 +37,7 @@
 | 🛠️ [Engineering](guide/departments/engineering.md) | Architecture, code and technical stability | `technical-lead` | 6 |
 | 🎨 [Art and Visual Production](guide/departments/art.md) | Visual identity, assets, animation and effects | `art-director` | 8 |
 | 🎧 [Audio](guide/departments/audio.md) | Sound effects, music and voice | `audio-lead` | 5 |
+| 🧪 [QA and Playtesting](guide/departments/qa.md) | Testing, defects and player experience | `qa-lead` | 3 |
 
 More departments are on the way. See the [whole team at a glance](guide/studio-team.md).
 
