@@ -10,6 +10,8 @@ import click
 
 from . import __version__
 from .approvals import ApprovalError, NoRecord, Store, explain_no_record
+from .context import DECISIONS, ContextError, gather, remember
+from .interview import ROUNDS, Question, answered_task
 from .loader import LoadError, find_root, load_team
 from .model import Team
 from .validate import validate
@@ -108,9 +110,28 @@ def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
     if agent not in team.agents:
         raise click.ClickException(f"no agent '{agent}'. Agents: {', '.join(sorted(team.agents))}")
     click.echo(f"Running {agent} in {root}\n")
-    result = anyio.run(lambda: run_agent(team, team.agents[agent], root, task,
-                                         on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
-                                         max_turns=max_turns))
+    answers: list[tuple[str, str]] = []
+    rounds, prompt = 0, task
+    while True:
+        try:
+            result = anyio.run(lambda: run_agent(team, team.agents[agent], root, prompt,
+                                                 on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
+                                                 max_turns=max_turns))
+        except ContextError as e:
+            raise click.ClickException(str(e))
+        if result.error or not result.questions or rounds == ROUNDS or not _interactive():
+            break
+        # Windows reports its null device as a terminal, so no input can still end up here.
+        try:
+            pairs = [(q.question, _ask(q)) for q in result.questions]
+        except click.Abort:
+            click.echo()
+            break
+        rounds += 1
+        remember(root, pairs, asked_by=agent)
+        click.echo(f"\nSaved to {DECISIONS}. Running {agent} again.\n")
+        answers += pairs
+        prompt = answered_task(task, answers, rounds)
     click.echo("\n--- GuildForge ---")
     if result.error:
         click.secho(f"Run ended with an error: {result.error}", fg="red")
@@ -121,12 +142,76 @@ def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
         click.echo(f"{'written':<12} {p}  (not a listed deliverable)")
     if not result.written:
         click.echo("No files written.")
+    if result.questions:
+        click.secho("The agent's questions are unanswered. Run it in a terminal to answer them, or save your "
+                    "answers with 'guildforge remember' and run it again.", fg="yellow")
     if result.denied:
         click.secho(f"{len(result.denied)} tool call(s) denied by the guard.", fg="yellow")
     if result.needs_input:
         click.secho("The agent needs input before it can finish. See its NEEDS INPUT line above.", fg="yellow")
     if result.error:
         sys.exit(1)
+
+
+def _interactive() -> bool:
+    return sys.stdin.isatty()
+
+
+def _ask(q: Question) -> str:
+    """One interview question in the terminal. Enter takes the recommended option."""
+    click.echo(f"\n{q.question}")
+    for i, (label, about) in enumerate(q.options, 1):
+        click.echo(f"  {i}. {label}" + (" (recommended)" if i == 1 else "") + (f": {about}" if about else ""))
+    answer = ""
+    while not answer:
+        answer = click.prompt("A number, or your own answer", default="1").strip()
+    if answer.isdecimal() and 1 <= int(answer) <= len(q.options):
+        return q.options[int(answer) - 1][0]
+    return answer
+
+
+@main.command("remember")
+@click.argument("note", default="")
+@click.option("--question", "-q", "questions", multiple=True, help="A question you answered.")
+@click.option("--answer", "-a", "answers", multiple=True, help="Your answer, one for each --question.")
+@click.option("--by", "asked_by", default="", help="The agent that asked.")
+@root_option
+def remember_cmd(note: str, questions: tuple[str, ...], answers: tuple[str, ...], asked_by: str,
+                 root_path: str | None) -> None:
+    """Save NOTE or your interview answers, for every agent to read (as the owner)."""
+    if len(questions) != len(answers):
+        raise click.ClickException("give one --answer for each --question")
+    try:
+        remember(_root(root_path), list(zip(questions, answers)), note=note, asked_by=asked_by)
+    except ContextError as e:
+        raise click.ClickException(str(e))
+    click.echo(f"saved to {DECISIONS}")
+
+
+@main.command("context")
+@root_option
+def context_cmd(root_path: str | None) -> None:
+    """Show the saved context that agents are given."""
+    try:
+        click.echo(gather(_root(root_path)) or "Nothing saved yet.")
+    except ContextError as e:
+        raise click.ClickException(str(e))
+
+
+@main.command("context-hook", hidden=True)
+def context_hook() -> None:
+    """Claude Code SubagentStart hook: gives a team agent the saved context."""
+    data = json.load(sys.stdin)
+    root = find_root(Path(data.get("cwd") or "."))
+    try:
+        if data.get("agent_type") not in load_team(root).agents:
+            return  # not one of the team's agents
+        saved = gather(root)
+    except (LoadError, ContextError) as e:
+        raise click.ClickException(f"context not loaded: {e}")
+    if saved:
+        click.echo(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart",
+                                                      "additionalContext": saved}}))
 
 
 @main.command()
@@ -157,9 +242,12 @@ def review(path: str, root_path: str | None, max_turns: int) -> None:
     if not (root / rel).is_file():
         raise click.ClickException(f"{rel} does not exist")
     click.echo(f"{reviewer.name} is reviewing {rel}\n")
-    result = anyio.run(lambda: run_agent(team, reviewer, root, review_task(record),
-                                         on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
-                                         max_turns=max_turns, tools=READ_TOOLS))
+    try:
+        result = anyio.run(lambda: run_agent(team, reviewer, root, review_task(record),
+                                             on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
+                                             max_turns=max_turns, tools=READ_TOOLS))
+    except ContextError as e:
+        raise click.ClickException(str(e))
     click.echo("\n--- GuildForge ---")
     if result.error:
         raise click.ClickException(f"the review ended with an error, nothing recorded: {result.error}")

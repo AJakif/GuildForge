@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import interview
 from .model import APPROVAL_LABELS, OWNER, Agent, Team
 
 STANDARD_WORKFLOW = """\
@@ -69,6 +70,9 @@ def build_prompt(team: Team, agent: Agent) -> str:
         "",
         "## Standard workflow",
         STANDARD_WORKFLOW,
+        "",
+        "## Context and interviews",
+        interview.PROMPT,
         "",
         "## Rules",
         "- Never approve your own deliverables, and never write that a deliverable is approved. "

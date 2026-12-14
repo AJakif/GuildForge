@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Callable
 
 from .approvals import Record, Store
+from .context import gather
 from .guard import WRITE_TOOLS, check, relative_to_root
+from .interview import Question, parse_interview
 from .model import COMMAND_PERMISSIONS, WRITE_PERMISSIONS, Agent, Team
 from .prompt import NEEDS_INPUT_MARKER, build_prompt
 
@@ -34,6 +36,7 @@ class RunResult:
     records: list[Record] = field(default_factory=list)
     final_text: str = ""
     needs_input: bool = False
+    questions: list[Question] = field(default_factory=list)
     error: str | None = None
 
 
@@ -41,8 +44,8 @@ def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], fin
                    run: str = "") -> list[Record]:
     """Record approval state for each deliverable the agent wrote."""
     store = Store(root)
-    needs_input = NEEDS_INPUT_MARKER in final_text
-    reason = final_text.split(NEEDS_INPUT_MARKER, 1)[1].strip()[:500] if needs_input else ""
+    reason = waiting_for(final_text)
+    needs_input = reason is not None
     records, seen = [], set()
     for path in written:
         found = team.find_deliverable(path)
@@ -64,6 +67,16 @@ def record_outcome(team: Team, agent: Agent, root: Path, written: list[str], fin
     return records
 
 
+def waiting_for(text: str) -> str | None:
+    """What an agent's answer says it is waiting for the owner to provide, or None."""
+    questions = parse_interview(text)
+    if questions:
+        return f"questions for the owner, starting: {questions[0].question}"[:500]
+    if NEEDS_INPUT_MARKER in text:
+        return text.split(NEEDS_INPUT_MARKER, 1)[1].strip()[:500]
+    return None
+
+
 async def run_agent(team: Team, agent: Agent, root: Path, task: str,
                     on_text: Callable[[str], None] = print,
                     on_event: Callable[[str], None] = print,
@@ -81,6 +94,7 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
 
     root = Path(root).resolve()
     result = RunResult()
+    saved = gather(root)
 
     async def pre_tool(input_data, tool_use_id, context):
         reason = check(team, agent, root, input_data["tool_name"], input_data.get("tool_input") or {})
@@ -102,7 +116,7 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
 
     tools = tools_for(agent) if tools is None else tools
     options = ClaudeAgentOptions(
-        system_prompt=build_prompt(team, agent),
+        system_prompt=build_prompt(team, agent) + (f"\n{saved}" if saved else ""),
         tools=tools,
         allowed_tools=tools,
         permission_mode="dontAsk",
@@ -131,6 +145,7 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
                 result.error = str(message.result or message.subtype)
 
     result.final_text = texts[-1] if texts else ""
+    result.questions = parse_interview(result.final_text)
     result.needs_input = NEEDS_INPUT_MARKER in "\n".join(texts)
     result.records = record_outcome(team, agent, root, result.written,
                                     "\n".join(texts) if result.needs_input else result.final_text)

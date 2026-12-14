@@ -7,15 +7,15 @@ import re
 from pathlib import Path
 
 from .approvals import Record, Store
+from .context import DECISIONS
 from .guard import SHELL_TOOLS, WRITE_TOOLS, relative_to_root
 from .model import Agent, Team
-from .prompt import NEEDS_INPUT_MARKER
-from .runner import record_outcome
+from .runner import record_outcome, waiting_for
 
-# `approve` or `reject` as its own word after `guildforge`, `guildforge.exe` or `guildforge.cli`,
+# `approve`, `reject` or `remember` as its own word after `guildforge`, `guildforge.exe` or `guildforge.cli`,
 # in the same command. A file such as docs/approve.md does not count.
 DECISION_COMMAND = re.compile(
-    r"\bguildforge(?:\.exe|\.cli)?\b[^\n;&|]*?(?<![\w./\\-])(?:approve|reject)(?![\w./\\-])", re.IGNORECASE)
+    r"\bguildforge(?:\.exe|\.cli)?\b[^\n;&|]*?(?<![\w./\\-])(approve|reject|remember)(?![\w./\\-])", re.IGNORECASE)
 RECORDS_FILE = "approvals.jsonl"
 
 
@@ -63,9 +63,9 @@ def _record_write(team: Team, agent: Agent, root: Path, run: str, data: dict) ->
 
 
 def _record_needs_input(agent: Agent, root: Path, run: str, message: str) -> list[Record]:
-    if NEEDS_INPUT_MARKER not in message:
+    reason = waiting_for(message)
+    if reason is None:
         return []
-    reason = message.split(NEEDS_INPUT_MARKER, 1)[1].strip()[:500]
     store = Store(root)
     waiting = [r for r in store.current().values()
                if r.run == run and r.agent == agent.name and r.by == agent.name and r.status == "submitted"]
@@ -82,13 +82,19 @@ def guard_session(data: dict) -> tuple[str, str] | None:
     if tool in WRITE_TOOLS:
         raw = tool_input.get(WRITE_TOOLS[tool]) or ""
         path = os.path.realpath(os.path.join(data.get("cwd") or ".", raw))
-        if raw and ".guildforge" in (part.lower() for part in Path(path).parts):
+        parts = [part.lower() for part in Path(path).parts]
+        if raw and ".guildforge" in parts:
             return "deny", "Only GuildForge writes its records in .guildforge/."
+        if raw and "/".join(parts).endswith("/" + DECISIONS):
+            return "deny", f"Only 'guildforge remember' writes the owner's decisions in {DECISIONS}."
         return None
     if tool not in SHELL_TOOLS:
         return None
     command = re.sub(r"[\\`]\r?\n", " ", tool_input.get("command") or "")
-    if DECISION_COMMAND.search(command):
+    match = DECISION_COMMAND.search(command)
+    if match and match.group(1).lower() == "remember":
+        what = "saves a decision in your name. Check that it says what you answered."
+    elif match:
         what = "approves or rejects a deliverable. Only the human owner decides that."
     elif RECORDS_FILE in command.lower():
         what = "touches GuildForge's approval records."

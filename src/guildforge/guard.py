@@ -10,7 +10,7 @@ from .model import Agent, Team, normalize
 
 WRITE_TOOLS = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
-RESERVED = (".guildforge/",)
+RESERVED = (".guildforge/", "docs/context/decisions.md")
 # Characters that would let one allowed command run another, or let the shell build a
 # flag that the checks below cannot see.
 SHELL_SYNTAX = (";", "&", "|", "`", "$", "(", ")", "{", "}", ">", "<", "\n", "\r",

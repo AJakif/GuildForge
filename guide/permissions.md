@@ -22,9 +22,9 @@ An agent gets only the permissions its work needs, from this set:
 
 **Claude Code setup:** trust the project folder (run Claude Code in it once and accept the dialog), or Claude Code skips the hook and nothing is enforced. Keep `guildforge` on the PATH: if it is missing, the hook blocks every write and command.
 
-**Your decisions in Claude Code:** `sync` adds a `guildforge guard-session` hook to `.claude/settings.json`.
+**Your decisions in Claude Code:** `sync` adds a `guildforge guard-session` hook to `.claude/settings.json`. It treats `guildforge remember` like `approve` and `reject`, and blocks direct edits to `docs/context/decisions.md`.
 
-| Who runs `guildforge approve` or `reject` | What happens |
+| Who runs `guildforge approve`, `reject` or `remember` | What happens |
 |---|---|
 | The main session | Claude Code asks you to confirm, also in auto mode |
 | A subagent, or a session started with `--agent` | Denied |

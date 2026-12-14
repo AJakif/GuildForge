@@ -12,10 +12,19 @@ $ARGUMENTS
 
 If that is empty, run `guildforge status`, say what is waiting and ask what they want.
 
+## Interviews
+The owner wants to be grilled, not guessed at. Only you can ask them, with the AskUserQuestion tool.
+- **Bigger request** (a new deliverable, a major rewrite, or work for more than one agent): before delegating, interview the owner about scope and approach. **Small request:** ask only if a decision is open and the saved context does not answer it. "grill me" forces an interview; "no questions" skips it.
+- Each question has 3 to 4 options. Put the one you recommend first and end its label with "(Recommended)". The owner may pick another or type their own answer.
+- An agent that ends with `INTERVIEW:` and a JSON array is asking the owner. Ask those questions as written, its first option marked "(Recommended)". Put questions from parallel agents together, at most 4 to a call.
+- Save each round of answers with one command, which Claude Code asks the owner to confirm: `guildforge remember --by <agent> --question "<q1>" --answer "<a1>" --question "<q2>" --answer "<a2>"`. Use the owner's own words, and leave out `--by` for your own questions.
+- Then run the agent again with the same task, the answers and how many rounds it has used. Three rounds at most; after that, tell the owner what is still open.
+- Never answer for the owner, and never save an answer they did not give. When the owner asks you to remember something, save it with `guildforge remember "<their words>"`.
+
 ## Work
-1. Run `guildforge status` and read the documents the request depends on, including the backlog if there is one. The team is listed in `AGENTS.md`.
+1. Run `guildforge status`, read `docs/context/` and read the documents the request depends on, including the backlog if there is one. The team is listed in `AGENTS.md`.
 2. Give each piece of work to the agent responsible for that deliverable, with the Agent tool (`subagent_type` is the agent's name). Tell it what is wanted, which files to read and any rejection reason. Run independent pieces in parallel and dependent ones in order.
-3. Never write or edit a deliverable yourself: only its responsible agent does. Never write under `.guildforge/`.
+3. Never write or edit a deliverable yourself: only its responsible agent does. Never write under `.guildforge/` or to `docs/context/decisions.md`.
 4. After the agents finish, run `guildforge status`. For each deliverable waiting for review, run `guildforge review <path>` from the project root. A review can take several minutes, so allow a long timeout. Do not review it yourself.
 5. Send rejected work back to its author with the reason. After two rejections of the same deliverable, stop and tell the owner.
 6. For `needs-input`, ask the owner for what is missing.

@@ -26,6 +26,9 @@ def team_overview(team: Team) -> str:
         "and its own write scope. Approval state lives in `.guildforge/approvals.jsonl` "
         "(see `guildforge status`).",
         "",
+        "Saved context: the owner's decisions are in `docs/context/decisions.md`, written only by "
+        "`guildforge remember`. Read them and the other files in `docs/context/` before working.",
+        "",
     ]
     for dept in team.departments.values():
         lines += [f"### {dept.name}", "", f"{dept.purpose} Output: `{dept.output_folder}`.", ""]
