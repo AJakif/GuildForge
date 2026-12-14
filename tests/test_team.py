@@ -33,6 +33,8 @@ def test_starter_team_loads_and_is_valid(team):
         "environment-artist", "animator", "technical-artist", "vfx-artist",
         "audio-lead", "sound-designer", "composer", "voice-director", "voice-actor",
         "qa-lead", "qa-tester", "playtester",
+        "security-lead", "application-security-engineer", "network-security-engineer",
+        "game-security-anti-cheat-engineer", "security-tester", "privacy-data-security-specialist",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
@@ -40,6 +42,7 @@ def test_starter_team_loads_and_is_valid(team):
     assert team.departments["art"].lead == "art-director"
     assert team.departments["audio"].lead == "audio-lead"
     assert team.departments["qa"].lead == "qa-lead"
+    assert team.departments["security"].lead == "security-lead"
     assert validate(team) == []
 
 
@@ -137,6 +140,31 @@ def test_qa_values(host, team):
     assert by_path["difficulty-feedback.md"] == "lead"
     assert by_path["significant-findings/"] == "both"
     assert check_write(team, playtester, host, "tests/test_save.py") is not None
+
+
+def test_security_values(host, team):
+    lead = team.agents["security-lead"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    assert by_path["security-policy.md"] == "owner"
+    assert by_path["risk-exceptions/"] == "owner"
+    assert by_path["threat-model.md"] == "none"
+    tester = team.agents["security-tester"]
+    assert tester.reports_to == "security-lead"
+    by_path = {d.path: tester.approval_for(d) for d in tester.deliverables}
+    assert by_path["vulnerability-reports/"] == "lead"
+    assert by_path["high-impact-test-requests/"] == "both"
+    assert check_write(team, tester, host, "tests/security/test_auth.py") is None
+    assert check_write(team, tester, host, "tests/test_save.py") is not None
+    app = team.agents["application-security-engineer"]
+    assert check_write(team, app, host, "security/scan.py") is None
+    assert check_write(team, app, host, "src/auth.py") is not None
+    privacy = team.agents["privacy-data-security-specialist"]
+    by_path = {d.path: privacy.approval_for(d) for d in privacy.deliverables}
+    assert by_path["data-inventory.md"] == "owner"
+    assert by_path["privacy-review-report.md"] == "both"
+    assert privacy.commands == []
+    assert check_write(team, privacy, host, "security/scan.py") is not None
 
 
 def test_member_may_report_through_a_member(host):
