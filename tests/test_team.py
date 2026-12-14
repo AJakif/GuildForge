@@ -32,12 +32,14 @@ def test_starter_team_loads_and_is_valid(team):
         "art-director", "concept-artist", "2d-artist", "3d-character-artist",
         "environment-artist", "animator", "technical-artist", "vfx-artist",
         "audio-lead", "sound-designer", "composer", "voice-director", "voice-actor",
+        "qa-lead", "qa-tester", "playtester",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
     assert team.departments["engineering"].lead == "technical-lead"
     assert team.departments["art"].lead == "art-director"
     assert team.departments["audio"].lead == "audio-lead"
+    assert team.departments["qa"].lead == "qa-lead"
     assert validate(team) == []
 
 
@@ -112,6 +114,29 @@ def test_audio_values(host, team):
     assert by_path["character-voice-identity/"] == "both"
     assert check_write(team, actor, host, "assets/audio/voice/hero.txt") is None
     assert check_write(team, actor, host, "src/player.py") is not None
+
+
+def test_qa_values(host, team):
+    lead = team.agents["qa-lead"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    assert by_path["qa-strategy.md"] == "owner"
+    assert by_path["release-readiness-report.md"] == "owner"
+    assert by_path["test-plan.md"] == "lead"
+    assert by_path["bug-tracking-report.md"] == "none"
+    tester = team.agents["qa-tester"]
+    assert tester.reports_to == "qa-lead"
+    by_path = {d.path: tester.approval_for(d) for d in tester.deliverables}
+    assert by_path["bug-reports/"] == "lead"
+    assert by_path["critical-findings/"] == "both"
+    assert check_write(team, tester, host, "tests/test_save.py") is None
+    assert check_write(team, tester, host, "src/player.py") is not None
+    playtester = team.agents["playtester"]
+    assert playtester.reports_to == "qa-lead"
+    by_path = {d.path: playtester.approval_for(d) for d in playtester.deliverables}
+    assert by_path["difficulty-feedback.md"] == "lead"
+    assert by_path["significant-findings/"] == "both"
+    assert check_write(team, playtester, host, "tests/test_save.py") is not None
 
 
 def test_member_may_report_through_a_member(host):
