@@ -31,11 +31,13 @@ def test_starter_team_loads_and_is_valid(team):
         "multiplayer-backend-programmer", "tools-engine-programmer",
         "art-director", "concept-artist", "2d-artist", "3d-character-artist",
         "environment-artist", "animator", "technical-artist", "vfx-artist",
+        "audio-lead", "sound-designer", "composer", "voice-director", "voice-actor",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
     assert team.departments["engineering"].lead == "technical-lead"
     assert team.departments["art"].lead == "art-director"
+    assert team.departments["audio"].lead == "audio-lead"
     assert validate(team) == []
 
 
@@ -90,6 +92,26 @@ def test_art_values(host, team):
     assert check_write(team, concept, host, "assets/art/concepts/hero.svg") is None
     assert check_write(team, concept, host, "src/player.py") is not None
     assert check_write(team, team.agents["technical-artist"], host, "src/import_tool.py") is None
+
+
+def test_audio_values(host, team):
+    lead = team.agents["audio-lead"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    assert by_path["audio-bible.md"] == "owner"
+    assert by_path["audio-production-plan.md"] == "none"
+    composer = team.agents["composer"]
+    assert composer.reports_to == "audio-lead"
+    by_path = {d.path: composer.approval_for(d) for d in composer.deliverables}
+    assert by_path["combat-tracks/"] == "lead"
+    assert by_path["main-theme/"] == "both"
+    actor = team.agents["voice-actor"]
+    assert actor.reports_to == "voice-director"
+    by_path = {d.path: actor.approval_for(d) for d in actor.deliverables}
+    assert by_path["character-voice-recordings/"] == "lead"
+    assert by_path["character-voice-identity/"] == "both"
+    assert check_write(team, actor, host, "assets/audio/voice/hero.txt") is None
+    assert check_write(team, actor, host, "src/player.py") is not None
 
 
 def test_member_may_report_through_a_member(host):

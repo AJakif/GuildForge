@@ -26,6 +26,18 @@ Own the visual identity and production of characters, environments, objects, ani
 | `technical-artist` | Technical Artist | `art-director` | Lead decides |
 | `vfx-artist` | VFX Artist | `art-director` | Lead decides |
 
+### audio
+
+Own sound effects, background music, environmental audio, voice production and audio integration. Output: `docs/audio/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `audio-lead` (lead) | Audio Lead / Audio Director | `game-producer` | Pause for the owner |
+| `composer` | Composer / Music Producer | `audio-lead` | Lead decides |
+| `sound-designer` | Sound Designer | `audio-lead` | Lead decides |
+| `voice-actor` | Voice Actor | `voice-director` | Lead decides |
+| `voice-director` | Voice Director | `audio-lead` | Lead decides |
+
 ### engineering
 
 Own game architecture, gameplay implementation, technical systems, integrations, programming standards and technical stability. Output: `docs/engineering/`.

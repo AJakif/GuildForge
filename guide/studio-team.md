@@ -2,7 +2,7 @@
 
 # 🎮 The studio team
 
-The starter studio team has **4 departments and 24 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
+The starter studio team has **5 departments and 29 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
 
 ```mermaid
 flowchart TD
@@ -44,6 +44,14 @@ flowchart TD
         vfx["vfx-artist"]
     end
 
+    subgraph audio["Audio"]
+        aul["audio-lead ★"]
+        sfx["sound-designer"]
+        cmp["composer"]
+        vd["voice-director"]
+        va["voice-actor"]
+    end
+
     owner --> gd
     gd --> ep
     gd --> gp
@@ -68,6 +76,11 @@ flowchart TD
     ad --> ani
     ad --> tec
     ad --> vfx
+    gp --> aul
+    aul --> sfx
+    aul --> cmp
+    aul --> vd
+    vd --> va
 ```
 
 ★ Department lead. Arrows show who reports to whom.
@@ -80,6 +93,7 @@ flowchart TD
 | 🎲 [Game Design](departments/game-design.md) | `lead-game-designer`, `gameplay-designer`, `systems-designer`, `level-designer`, `narrative-designer`, `game-writer`, `ui-ux-game-designer` | `lead-game-designer` |
 | 🛠️ [Engineering](departments/engineering.md) | `technical-lead`, `gameplay-programmer`, `ai-programmer`, `systems-programmer`, `multiplayer-backend-programmer`, `tools-engine-programmer` | `technical-lead` |
 | 🎨 [Art and Visual Production](departments/art.md) | `art-director`, `concept-artist`, `2d-artist`, `3d-character-artist`, `environment-artist`, `animator`, `technical-artist`, `vfx-artist` | `art-director` |
+| 🎧 [Audio](departments/audio.md) | `audio-lead`, `sound-designer`, `composer`, `voice-director`, `voice-actor` | `audio-lead` |
 
 ## How a team is organized
 
