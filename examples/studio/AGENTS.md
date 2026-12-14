@@ -85,4 +85,17 @@ Own functional testing, regression testing, defect reporting, game validation an
 | `playtester` | Playtester / Game Experience Tester | `qa-lead` | Lead decides |
 | `qa-tester` | QA Tester / QA Engineer | `qa-lead` | Lead decides |
 
+### security
+
+Own game security, application security, network security, anti-cheat requirements, vulnerability assessment and player data protection. Output: `docs/security/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `security-lead` (lead) | Security Lead / Security Engineer | `game-producer` | Pause for the owner |
+| `application-security-engineer` | Application Security Engineer | `security-lead` | Lead decides |
+| `game-security-anti-cheat-engineer` | Game Security / Anti-Cheat Engineer | `security-lead` | Lead decides |
+| `network-security-engineer` | Network Security Engineer | `security-lead` | Lead decides |
+| `privacy-data-security-specialist` | Privacy / Data Security Specialist | `security-lead` | Pause for the owner |
+| `security-tester` | Security Tester | `security-lead` | Lead decides |
+
 <!-- guildforge:end -->

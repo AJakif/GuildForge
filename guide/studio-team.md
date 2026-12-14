@@ -2,7 +2,7 @@
 
 # 🎮 The studio team
 
-The starter studio team has **6 departments and 32 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
+The starter studio team has **7 departments and 38 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
 
 ```mermaid
 flowchart TD
@@ -58,6 +58,15 @@ flowchart TD
         pt["playtester"]
     end
 
+    subgraph sec["Security"]
+        sel["security-lead ★"]
+        aps["application-security-engineer"]
+        nts["network-security-engineer"]
+        acs["game-security-anti-cheat-engineer"]
+        stt["security-tester"]
+        prv["privacy-data-security-specialist"]
+    end
+
     owner --> gd
     gd --> ep
     gd --> gp
@@ -90,6 +99,12 @@ flowchart TD
     gp --> qal
     qal --> qat
     qal --> pt
+    gp --> sel
+    sel --> aps
+    sel --> nts
+    sel --> acs
+    sel --> stt
+    sel --> prv
 ```
 
 ★ Department lead. Arrows show who reports to whom.
@@ -104,6 +119,7 @@ flowchart TD
 | 🎨 [Art and Visual Production](departments/art.md) | `art-director`, `concept-artist`, `2d-artist`, `3d-character-artist`, `environment-artist`, `animator`, `technical-artist`, `vfx-artist` | `art-director` |
 | 🎧 [Audio](departments/audio.md) | `audio-lead`, `sound-designer`, `composer`, `voice-director`, `voice-actor` | `audio-lead` |
 | 🧪 [QA and Playtesting](departments/qa.md) | `qa-lead`, `qa-tester`, `playtester` | `qa-lead` |
+| 🔐 [Security](departments/security.md) | `security-lead`, `application-security-engineer`, `network-security-engineer`, `game-security-anti-cheat-engineer`, `security-tester`, `privacy-data-security-specialist` | `security-lead` |
 
 ## How a team is organized
 
