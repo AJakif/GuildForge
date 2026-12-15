@@ -75,6 +75,19 @@ Own overall game direction, creative governance, project planning, resource coor
 | `executive-producer` | Executive Producer | `game-director` | Pause for the owner |
 | `game-producer` | Game Producer / Project Manager | `game-director` | Pause for the owner |
 
+### optimization
+
+Own performance requirements, profiling, CPU/GPU efficiency, memory usage, rendering efficiency and performance improvements across the game. Output: `docs/optimization/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `optimization-lead` (lead) | Performance Engineering Lead / Optimization Lead | `game-producer` | Pause for the owner |
+| `gameplay-performance-engineer` | Gameplay Performance Engineer | `optimization-lead` | Lead decides |
+| `memory-optimization-engineer` | Memory Optimization Engineer | `optimization-lead` | Lead decides |
+| `network-optimization-engineer` | Network Optimization Engineer | `optimization-lead` | Lead decides |
+| `performance-analyst` | Performance Analyst | `optimization-lead` | Lead decides |
+| `rendering-performance-engineer` | Rendering Engineer | `optimization-lead` | Lead decides |
+
 ### qa
 
 Own functional testing, regression testing, defect reporting, game validation and player experience evaluation. Output: `docs/qa/`.

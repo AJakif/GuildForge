@@ -2,7 +2,7 @@
 
 # 🎮 The studio team
 
-The starter studio team has **7 departments and 38 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
+The starter studio team has **8 departments and 44 agents** so far. `guildforge init` copies it into your project, and from then on it is yours to edit.
 
 ```mermaid
 flowchart TD
@@ -67,6 +67,15 @@ flowchart TD
         prv["privacy-data-security-specialist"]
     end
 
+    subgraph opt["Optimization"]
+        opl["optimization-lead ★"]
+        gpe["gameplay-performance-engineer"]
+        rpe["rendering-performance-engineer"]
+        moe["memory-optimization-engineer"]
+        noe["network-optimization-engineer"]
+        pan["performance-analyst"]
+    end
+
     owner --> gd
     gd --> ep
     gd --> gp
@@ -105,6 +114,12 @@ flowchart TD
     sel --> acs
     sel --> stt
     sel --> prv
+    gp --> opl
+    opl --> gpe
+    opl --> rpe
+    opl --> moe
+    opl --> noe
+    opl --> pan
 ```
 
 ★ Department lead. Arrows show who reports to whom.
@@ -120,6 +135,7 @@ flowchart TD
 | 🎧 [Audio](departments/audio.md) | `audio-lead`, `sound-designer`, `composer`, `voice-director`, `voice-actor` | `audio-lead` |
 | 🧪 [QA and Playtesting](departments/qa.md) | `qa-lead`, `qa-tester`, `playtester` | `qa-lead` |
 | 🔐 [Security](departments/security.md) | `security-lead`, `application-security-engineer`, `network-security-engineer`, `game-security-anti-cheat-engineer`, `security-tester`, `privacy-data-security-specialist` | `security-lead` |
+| ⚡ [Optimization](departments/optimization.md) | `optimization-lead`, `gameplay-performance-engineer`, `rendering-performance-engineer`, `memory-optimization-engineer`, `network-optimization-engineer`, `performance-analyst` | `optimization-lead` |
 
 ## How a team is organized
 

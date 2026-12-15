@@ -35,6 +35,8 @@ def test_starter_team_loads_and_is_valid(team):
         "qa-lead", "qa-tester", "playtester",
         "security-lead", "application-security-engineer", "network-security-engineer",
         "game-security-anti-cheat-engineer", "security-tester", "privacy-data-security-specialist",
+        "optimization-lead", "gameplay-performance-engineer", "rendering-performance-engineer",
+        "memory-optimization-engineer", "network-optimization-engineer", "performance-analyst",
     }
     assert team.departments["leadership_production"].lead == "game-director"
     assert team.departments["game_design"].lead == "lead-game-designer"
@@ -43,6 +45,7 @@ def test_starter_team_loads_and_is_valid(team):
     assert team.departments["audio"].lead == "audio-lead"
     assert team.departments["qa"].lead == "qa-lead"
     assert team.departments["security"].lead == "security-lead"
+    assert team.departments["optimization"].lead == "optimization-lead"
     assert validate(team) == []
 
 
@@ -165,6 +168,34 @@ def test_security_values(host, team):
     assert by_path["privacy-review-report.md"] == "both"
     assert privacy.commands == []
     assert check_write(team, privacy, host, "security/scan.py") is not None
+
+
+def test_optimization_values(host, team):
+    lead = team.agents["optimization-lead"]
+    assert lead.reports_to == "game-producer"
+    by_path = {d.path: lead.approval_for(d) for d in lead.deliverables}
+    for name in ("performance-requirements.md", "performance-budget.md",
+                 "optimization-strategy.md", "optimization-roadmap.md"):
+        assert by_path[name] == "owner"
+    assert by_path["performance-benchmark.md"] == "none"
+    assert by_path["profiling-reports/"] == "none"
+    for name, folder in (("gameplay-performance-engineer", "gameplay-behaviour-changes/"),
+                         ("rendering-performance-engineer", "visual-compromises/"),
+                         ("network-optimization-engineer", "multiplayer-behaviour-changes/"),
+                         ("performance-analyst", "critical-findings/")):
+        agent = team.agents[name]
+        assert agent.reports_to == "optimization-lead"
+        by_path = {d.path: agent.approval_for(d) for d in agent.deliverables}
+        assert by_path[folder] == "both"
+        assert agent.approval == "lead"
+    memory = team.agents["memory-optimization-engineer"]
+    assert all(memory.approval_for(d) == "lead" for d in memory.deliverables)
+    gameplay = team.agents["gameplay-performance-engineer"]
+    assert check_write(team, gameplay, host, "tests/performance/test_loop.py") is None
+    assert check_write(team, gameplay, host, "optimization/profile.py") is None
+    assert check_write(team, gameplay, host, "src/player.py") is not None
+    assert check_write(team, team.agents["performance-analyst"], host, "optimization/x.py") is not None
+    assert "write_tests" not in team.agents["rendering-performance-engineer"].permissions
 
 
 def test_member_may_report_through_a_member(host):
