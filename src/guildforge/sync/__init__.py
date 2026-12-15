@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 from ..model import APPROVAL_LABELS, OWNER, Team
@@ -59,3 +60,25 @@ def write_agents_md(root: Path, team: Team) -> Path:
         text = "# AGENTS.md\n\n" + block
     path.write_text(text, encoding="utf-8")
     return path
+
+
+TARGETS = ("claude-code", "opencode")
+
+
+def load_targets(root: Path) -> list[str]:
+    """The [sync] targets from guildforge.toml. Defaults to Claude Code."""
+    path = Path(root) / "guildforge.toml"
+    targets = ["claude-code"]
+    if path.exists():
+        try:
+            table = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("sync", {})
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+            raise ValueError(f"guildforge.toml is not valid: {e}") from e
+        targets = table.get("targets", targets)
+    if not isinstance(targets, list) or not all(isinstance(t, str) for t in targets):
+        raise ValueError("guildforge.toml: [sync] takes 'targets', a list of tool names.")
+    unknown = [t for t in targets if t not in TARGETS]
+    if unknown:
+        raise ValueError(f"guildforge.toml: unknown sync target {', '.join(unknown)}. "
+                         f"Supported: {', '.join(TARGETS)}.")
+    return targets

@@ -40,7 +40,27 @@ Good to know:
 
 See [permissions](permissions.md) for what is enforced.
 
-## Codex, OpenCode and Antigravity 🚧
+## OpenCode 🟡
+
+Add `"opencode"` to `targets` in `guildforge.toml`, then run `guildforge sync`:
+
+```toml
+[sync]
+targets = ["claude-code", "opencode"]
+```
+
+It writes `.opencode/agents/*.md` and a `/forge` command. OpenCode runs the agents on its own model.
+
+| Rule | OpenCode |
+|---|---|
+| Write scope (`edit`) | Enforced, by the agent's `permissions` |
+| Allowed commands (`shell`) | Enforced by prefix match. Chaining such as `a; b` is **not** blocked |
+| Web access | Enforced |
+| Records in `.guildforge/` | Enforced as an `edit` deny |
+| Approval records | **Not created**: no hook equivalent was found in OpenCode's docs (checked 2026-12-15) |
+| Reviews and approvals | Use `guildforge run`, or Claude Code with `/forge` |
+
+## Codex and Antigravity 🚧
 
 Native agents for these tools are **planned, not built yet**.
 

@@ -1,4 +1,4 @@
 # GuildForge settings for this project.
 [sync]
-# Target tools to generate agent configs for. Supported now: "claude-code".
-targets = ["claude-code"]
+# Target tools to generate agent configs for. Supported now: "claude-code", "opencode".
+targets = ["claude-code", "opencode"]
