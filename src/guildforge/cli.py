@@ -79,15 +79,21 @@ def check(root_path: str | None) -> None:
 @root_option
 def sync(root_path: str | None) -> None:
     """Generate each target tool's agent config from agents/."""
-    from .sync import write_agents_md
+    from .sync import load_targets, write_agents_md
     from .sync.claude_code import SyncError
     from .sync.claude_code import sync as sync_claude_code
+    from .sync.opencode import sync as sync_opencode
 
     root = _root(root_path)
     team = _team(root)
     try:
-        written = sync_claude_code(root, team)
-    except SyncError as e:
+        targets = load_targets(root)
+        written = []
+        if "claude-code" in targets:
+            written += sync_claude_code(root, team)
+        if "opencode" in targets:
+            written += sync_opencode(root, team)
+    except (SyncError, ValueError) as e:
         raise click.ClickException(str(e))
     for p in written:
         click.echo(f"wrote {p.relative_to(root).as_posix()}")

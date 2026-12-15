@@ -9,7 +9,7 @@ from pathlib import Path
 CONFIG = """\
 # GuildForge settings for this project.
 [sync]
-# Target tools to generate agent configs for. Supported now: "claude-code".
+# Target tools to generate agent configs for. Supported now: "claude-code", "opencode".
 targets = ["claude-code"]
 
 [context]
