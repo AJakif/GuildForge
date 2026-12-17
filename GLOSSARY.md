@@ -61,7 +61,7 @@ Every agent in a team is described by these five fields.
 | **Sync** | Generating each supported tool's native agent config from the agent definitions. |
 | **Target tool** | A coding tool that sync supports: Claude Code, OpenAI Codex, OpenCode or Google Antigravity. In a target tool, agents run on that tool's own model. |
 | **Runner** | GuildForge's own way of running agents, built on the Claude Agent SDK in Python and logged in with the existing Claude Code login. It has three modes: CLI, chat and MCP server. |
-| **Orchestrator** | The main Claude Code session after the owner types `/forge`. It delegates to the synced agents, starts reviews and passes on the owner's decisions. It is not an agent of the team and writes no deliverables. |
+| **Orchestrator** | The main session of a target tool after the owner types `/forge` in Claude Code or `$forge` in Codex. It delegates to the synced agents and starts reviews. In Claude Code it passes on the owner's decisions; in Codex the owner's typed message is recorded directly. It is not an agent of the team and writes no deliverables. |
 | **MCP server mode** | The runner exposed over the Model Context Protocol, so any target tool can call agents that run on Claude. |
 | **Init** | `guildforge init`: copies the starter studio team and sets up the folders and tool configs in a host project. |
-| **Guard** | `guildforge guard <agent>`: the check that blocks an agent's writes and commands outside its permissions, used as a hook. `guildforge guard-session` is the project-wide hook that makes the owner confirm each decision in Claude Code. |
+| **Guard** | `guildforge guard <agent>`: the check that blocks an agent's writes and commands outside its permissions, used as a hook. `guildforge guard-session` is the project-wide hook that makes the owner confirm each decision in Claude Code. `guildforge codex-hook` is the project-wide hook that does the guard's work in Codex. |

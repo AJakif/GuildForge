@@ -49,7 +49,7 @@ More departments are on the way. See the [whole team at a glance](guide/studio-t
 |---|---|---|
 | **Claude Code** | ✅ Supported | `/forge`, with native agents and approvals, after `guildforge sync` |
 | **Any terminal** | ✅ Supported | `guildforge run`, on your Claude Code login |
-| **Codex** | 🚧 Planned | For now, `guildforge run` in its terminal |
+| **Codex** (app and CLI) | ✅ Supported | `$forge`, with native agents and approvals, after `guildforge sync` |
 | **OpenCode** | 🟡 Partly | Native agents and `/forge` after `guildforge sync`, with write scope enforced. No approval records yet |
 | **Antigravity** | 🚧 Planned | For now, `guildforge run` in its terminal |
 

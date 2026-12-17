@@ -7,6 +7,7 @@ All notable changes to GuildForge are recorded here. The format follows [Keep a 
 ### Added
 
 - The Optimization department to the starter studio team: `optimization-lead` and five members for gameplay, rendering, memory, network and analysis.
+- Codex sync (`targets = ["codex"]`): native agents, a `$forge` skill, per-agent write scope and command allowlists, approval records, and approving or rejecting by typing in the Codex chat.
 
 ## [0.1.0] - 2026-12-15
 

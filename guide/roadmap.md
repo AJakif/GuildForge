@@ -23,6 +23,7 @@ GuildForge is in early development (0.1).
 
 - [ ] More departments
 - [x] OpenCode sync (permissions enforced; no approval records yet)
-- [ ] Codex and Antigravity sync
+- [x] Codex sync, with orchestration and approval in the chat (`$forge`)
+- [ ] Antigravity sync
 - [ ] Interactive chat
 - [ ] MCP server mode
