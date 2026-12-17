@@ -1,6 +1,10 @@
+import shutil
+
 import pytest
 
+from guildforge.approvals import Record, Store
 from guildforge.guard import check_write
+from guildforge.init import init
 from guildforge.loader import LoadError, load_team
 from guildforge.validate import validate
 
@@ -26,13 +30,15 @@ def test_starter_team_loads_and_is_valid(team):
     assert set(team.agents) == {
         "game-director", "executive-producer", "game-producer",
         "lead-game-designer", "gameplay-designer", "systems-designer", "level-designer",
-        "narrative-designer", "game-writer", "ui-ux-game-designer",
+        "ui-ux-game-designer", "lead-narrative-designer", "narrative-designer", "game-writer",
+        "worldbuilding-specialist",
         "technical-lead", "gameplay-programmer", "ai-programmer", "systems-programmer",
         "multiplayer-backend-programmer", "tools-engine-programmer",
         "art-director", "concept-artist", "2d-artist", "3d-character-artist",
         "environment-artist", "animator", "technical-artist", "vfx-artist",
         "audio-lead", "sound-designer", "composer", "voice-director", "voice-actor",
-        "qa-lead", "qa-tester", "playtester",
+        "qa-lead", "qa-tester", "playtester", "compatibility-tester", "release-qa-engineer",
+        "analytics-lead", "game-data-analyst", "player-researcher", "ux-researcher",
         "security-lead", "application-security-engineer", "network-security-engineer",
         "game-security-anti-cheat-engineer", "security-tester", "privacy-data-security-specialist",
         "optimization-lead", "gameplay-performance-engineer", "rendering-performance-engineer",
@@ -44,6 +50,8 @@ def test_starter_team_loads_and_is_valid(team):
     assert team.departments["art"].lead == "art-director"
     assert team.departments["audio"].lead == "audio-lead"
     assert team.departments["qa"].lead == "qa-lead"
+    assert team.departments["narrative-story"].lead == "lead-narrative-designer"
+    assert team.departments["game-analytics-player-research"].lead == "analytics-lead"
     assert team.departments["security"].lead == "security-lead"
     assert team.departments["optimization"].lead == "optimization-lead"
     assert validate(team) == []
@@ -62,12 +70,75 @@ def test_starter_team_values(team):
 def test_game_design_values(team):
     assert team.agents["lead-game-designer"].reports_to == "game-producer"
     assert team.agents["lead-game-designer"].approval == "owner"
-    assert team.agents["game-writer"].reports_to == "narrative-designer"
     gd = team.agents["gameplay-designer"]
     by_path = {d.path: gd.approval_for(d) for d in gd.deliverables}
     assert by_path["core-gameplay.md"] == "both"
     assert by_path["gameplay-mechanics/"] == "lead"
     assert team.agents["systems-designer"].commands == []
+
+
+def test_new_studio_roles(team, host):
+    for name, reviewer in {
+        "compatibility-tester": "qa-lead",
+        "release-qa-engineer": "qa-lead",
+        "analytics-lead": "game-producer",
+        "game-data-analyst": "analytics-lead",
+        "player-researcher": "analytics-lead",
+        "ux-researcher": "analytics-lead",
+        "lead-narrative-designer": "game-producer",
+        "narrative-designer": "lead-narrative-designer",
+        "game-writer": "narrative-designer",
+        "worldbuilding-specialist": "lead-narrative-designer",
+    }.items():
+        assert team.agents[name].reports_to == reviewer
+
+    for path, name, approval in [
+        ("docs/03-narrative/narrative-bible.md", "lead-narrative-designer", "owner"),
+        ("docs/13-analytics-player-research/data-collection-plan.md", "analytics-lead", "owner"),
+        ("docs/13-analytics-player-research/player-research-plans/study.md", "player-researcher", "both"),
+        ("docs/13-analytics-player-research/usability-study-plans/study.md", "ux-researcher", "both"),
+        ("docs/qa/release-readiness-report.md", "qa-lead", "owner"),
+    ]:
+        agent, deliverable = team.find_deliverable(path)
+        assert agent.name == name
+        assert agent.approval_for(deliverable) == approval
+    assert (host / "docs/03-narrative/.gitkeep").is_file()
+    assert (host / "docs/13-analytics-player-research/.gitkeep").is_file()
+
+
+def test_init_keeps_narrative_agents_from_older_host(host, tmp_path):
+    legacy_host = tmp_path / "legacy"
+    source = host / "agents"
+    legacy_agents = legacy_host / "agents"
+    shutil.copytree(source, legacy_agents, ignore=shutil.ignore_patterns(
+        "game-analytics-player-research", "narrative-story", "compatibility-tester.md", "release-qa-engineer.md",
+    ))
+    originals = {}
+    for name, reviewer in [("narrative-designer", "lead-game-designer"), ("game-writer", "narrative-designer")]:
+        moved = source / "narrative-story" / f"{name}.md"
+        old = legacy_agents / "game_design" / moved.name
+        original = moved.read_text(encoding="utf-8").replace("department: narrative-story", "department: game_design")
+        original = original.replace("reports_to: lead-narrative-designer", f"reports_to: {reviewer}")
+        old.write_text(original, encoding="utf-8")
+        originals[old] = original
+    store = Store(legacy_host)
+    store.file.parent.mkdir()
+    path = "docs/game_design/dialogues/intro.md"
+    record = store.add(Record(path, "game-writer", "approved", "lead", "narrative-designer"))
+
+    _, skipped = init(legacy_host)
+
+    assert originals.keys() <= set(skipped)
+    for old, original in originals.items():
+        assert old.read_text(encoding="utf-8") == original
+    assert store.history() == [record]
+    team = load_team(legacy_host)
+    assert validate(team) == []
+    assert len(team.agents) == 52
+    assert team.agents["narrative-designer"].reports_to == "lead-game-designer"
+    assert team.agents["game-writer"].department == "game_design"
+    assert team.find_deliverable(path)[0].name == "game-writer"
+    assert init(legacy_host)[0] == []
 
 
 def test_engineering_values(host, team):

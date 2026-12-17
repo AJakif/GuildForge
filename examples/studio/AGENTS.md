@@ -51,17 +51,26 @@ Own game architecture, gameplay implementation, technical systems, integrations,
 | `systems-programmer` | Systems Programmer | `technical-lead` | Lead decides |
 | `tools-engine-programmer` | Tools / Engine Programmer | `technical-lead` | Lead decides |
 
+### game-analytics-player-research
+
+Understand player behavior and experience using responsibly collected evidence. Output: `docs/13-analytics-player-research/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `analytics-lead` (lead) | Analytics Lead | `game-producer` | Pause for the owner |
+| `game-data-analyst` | Game Data Analyst | `analytics-lead` | Lead decides |
+| `player-researcher` | Player Researcher | `analytics-lead` | Lead decides |
+| `ux-researcher` | UX Researcher | `analytics-lead` | Lead decides |
+
 ### game_design
 
-Own gameplay mechanics, systems, player progression, level design, narrative structure, game rules and player interaction requirements. Output: `docs/game_design/`.
+Own gameplay mechanics, systems, player progression, level design, game rules and player interaction requirements. Output: `docs/game_design/`.
 
 | Agent | Position | Reports to | Default approval |
 |---|---|---|---|
 | `lead-game-designer` (lead) | Lead Game Designer | `game-producer` | Pause for the owner |
-| `game-writer` | Game Writer / Narrative Writer | `narrative-designer` | Lead decides |
 | `gameplay-designer` | Game Designer | `lead-game-designer` | Lead decides |
 | `level-designer` | Level Designer | `lead-game-designer` | Lead decides |
-| `narrative-designer` | Narrative Designer | `lead-game-designer` | Lead decides |
 | `systems-designer` | Systems Designer | `lead-game-designer` | Lead decides |
 | `ui-ux-game-designer` | UX / Game Interface Designer | `lead-game-designer` | Lead decides |
 
@@ -74,6 +83,17 @@ Own overall game direction, creative governance, project planning, resource coor
 | `game-director` (lead) | Game Director | owner | Pause for the owner |
 | `executive-producer` | Executive Producer | `game-director` | Pause for the owner |
 | `game-producer` | Game Producer / Project Manager | `game-director` | Pause for the owner |
+
+### narrative-story
+
+Own narrative canon, interactive story, worldbuilding, and game writing. Output: `docs/03-narrative/`.
+
+| Agent | Position | Reports to | Default approval |
+|---|---|---|---|
+| `lead-narrative-designer` (lead) | Lead Narrative Designer | `game-producer` | Pause for the owner |
+| `game-writer` | Game Writer / Narrative Writer | `narrative-designer` | Lead decides |
+| `narrative-designer` | Narrative Designer | `lead-narrative-designer` | Lead decides |
+| `worldbuilding-specialist` | Worldbuilding Specialist | `lead-narrative-designer` | Lead decides |
 
 ### optimization
 
@@ -95,8 +115,10 @@ Own functional testing, regression testing, defect reporting, game validation an
 | Agent | Position | Reports to | Default approval |
 |---|---|---|---|
 | `qa-lead` (lead) | QA Lead | `game-producer` | Pause for the owner |
+| `compatibility-tester` | Compatibility Tester | `qa-lead` | Lead decides |
 | `playtester` | Playtester / Game Experience Tester | `qa-lead` | Lead decides |
 | `qa-tester` | QA Tester / QA Engineer | `qa-lead` | Lead decides |
+| `release-qa-engineer` | Release QA Engineer | `qa-lead` | Lead decides |
 
 ### security
 

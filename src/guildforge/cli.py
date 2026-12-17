@@ -56,7 +56,10 @@ def init_cmd(path: str) -> None:
     from .init import init
 
     root = Path(path).resolve()
-    created, skipped = init(root)
+    try:
+        created, skipped = init(root)
+    except LoadError as e:
+        raise click.ClickException(str(e))
     for p in created:
         click.echo(f"created  {p.relative_to(root).as_posix()}")
     for p in skipped:

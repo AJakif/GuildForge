@@ -154,7 +154,7 @@ def _submit(team, host, name, path):
 
 
 def test_lead_approval_is_final(team, host):
-    path = "docs/game_design/dialogues/intro.md"
+    path = "docs/03-narrative/dialogues/intro.md"
     store = _submit(team, host, "game-writer", path)
     assert store.review(path, "narrative-designer", True, "fine").status == "approved"
     with pytest.raises(ApprovalError, match="not waiting for a review"):
@@ -197,7 +197,7 @@ def test_parse_decision(text, expected):
 
 
 def test_review_command_is_read_only(team, host, monkeypatch):
-    path = "docs/game_design/dialogues/intro.md"
+    path = "docs/03-narrative/dialogues/intro.md"
     _submit(team, host, "game-writer", path)
     (host / path).parent.mkdir(parents=True, exist_ok=True)
     (host / path).write_text("Hello.", encoding="utf-8")
