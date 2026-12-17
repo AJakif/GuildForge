@@ -22,3 +22,4 @@ GuildForge is a Python package. It lets a game project define a team of AI agent
 2. **Don't reopen recorded decisions.** If an ADR settles something, follow it. If you think it's wrong, say so and propose a new ADR. Don't quietly do something different.
 3. **Keep the engine generic in content.** Department and role definitions belong to the host project, such as a game repo, not to GuildForge.
 4. **Use the glossary terms.** Use the terms exactly as GLOSSARY.md defines them, and add new terms there when you introduce them.
+5. **Browser testing.** Agents may use the browser extension for testing when it is available. Ask the owner for permission before the first use; once approved, continue using it without asking again.
