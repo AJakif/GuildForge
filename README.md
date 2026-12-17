@@ -33,11 +33,13 @@
 | Department | What it owns | Lead | Agents |
 |---|---|---|---|
 | 🧭 [Leadership & Production](guide/departments/leadership-production.md) | Direction, planning and delivery | `game-director` | 3 |
-| 🎲 [Game Design](guide/departments/game-design.md) | Mechanics, systems, levels and story | `lead-game-designer` | 7 |
+| 🎲 [Game Design](guide/departments/game-design.md) | Mechanics, systems, levels and interfaces | `lead-game-designer` | 5 |
+| [Narrative & Story](guide/departments/narrative-story.md) | Canon, story, worldbuilding and game writing | `lead-narrative-designer` | 4 |
 | 🛠️ [Engineering](guide/departments/engineering.md) | Architecture, code and technical stability | `technical-lead` | 6 |
 | 🎨 [Art and Visual Production](guide/departments/art.md) | Visual identity, assets, animation and effects | `art-director` | 8 |
 | 🎧 [Audio](guide/departments/audio.md) | Sound effects, music and voice | `audio-lead` | 5 |
-| 🧪 [QA and Playtesting](guide/departments/qa.md) | Testing, defects and player experience | `qa-lead` | 3 |
+| 🧪 [QA and Playtesting](guide/departments/qa.md) | Testing, defects and release candidate validation | `qa-lead` | 5 |
+| [Game Analytics & Player Research](guide/departments/game-analytics-player-research.md) | Player behavior, research and usability | `analytics-lead` | 4 |
 | 🔐 [Security](guide/departments/security.md) | Security, anti-cheat and player data | `security-lead` | 6 |
 | ⚡ [Optimization](guide/departments/optimization.md) | Performance, profiling and efficiency | `optimization-lead` | 6 |
 

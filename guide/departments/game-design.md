@@ -2,7 +2,7 @@
 
 # 🎲 Game Design
 
-Owns gameplay mechanics, systems, player progression, level design, narrative structure, game rules and player interaction requirements.
+Owns gameplay mechanics, systems, player progression, level design, game rules and player interaction requirements. [Narrative & Story](narrative-story.md) owns canon and writing.
 
 **Lead:** `lead-game-designer` · **Output folder:** `docs/game_design/`
 
@@ -12,8 +12,6 @@ Owns gameplay mechanics, systems, player progression, level design, narrative st
 | `gameplay-designer` | Game Designer | Core Gameplay Design | `lead-game-designer` | `lead` | Core gameplay ², mechanics, feature design documents |
 | `systems-designer` | Systems Designer | Gameplay Systems and Balancing | `lead-game-designer` | `lead` | Systems design, progression model ², economy design ², balancing data |
 | `level-designer` | Level Designer | Level and Environment Gameplay Design | `lead-game-designer` | `lead` | Level design overview ², layouts, encounter designs, greybox specs |
-| `narrative-designer` | Narrative Designer | Interactive Narrative Design | `lead-game-designer` | `lead` | Narrative bible ², story structure ², quest design |
-| `game-writer` | Game Writer / Narrative Writer | Game Content Writing | `narrative-designer` | `lead` | Dialogues, quest text, character profiles ², tutorial content |
 | `ui-ux-game-designer` | UX / Game Interface Designer | Gameplay Interface and Player Interaction Design | `lead-game-designer` | `lead` | User flows, wireframes, HUD specs, player experience changes ² |
 
 ★ Department lead

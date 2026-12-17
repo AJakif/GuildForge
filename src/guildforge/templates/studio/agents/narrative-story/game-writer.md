@@ -1,6 +1,6 @@
 ---
 name: game-writer
-department: game_design
+department: narrative-story
 position: Game Writer / Narrative Writer
 role: Game Content Writing
 reports_to: narrative-designer

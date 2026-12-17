@@ -11,6 +11,8 @@ Owns functional testing, regression testing, defect reporting, game validation a
 | `qa-lead` ★ | QA Lead | Quality Assurance Department Leadership | `game-producer` | `owner` ¹ | QA strategy, release-readiness report, test plan ² |
 | `qa-tester` | QA Tester / QA Engineer | Functional Quality Validation | `qa-lead` | `lead` | Functional test cases, test execution and bug reports, regression results, QA findings, critical findings ³ |
 | `playtester` | Playtester / Game Experience Tester | Player Experience Evaluation | `qa-lead` | `lead` | Playtest feedback, player experience, difficulty and onboarding reports, significant findings ³ |
+| `compatibility-tester` | Compatibility Tester | Platform and Configuration Validation | `qa-lead` | `lead` | Compatibility test matrix, compatibility reports and defects |
+| `release-qa-engineer` | Release QA Engineer | Release Candidate Validation | `qa-lead` | `lead` | Candidate test reports, release blockers and QA recommendation |
 
 ★ Department lead
 
@@ -23,7 +25,7 @@ Owns functional testing, regression testing, defect reporting, game validation a
 ## Testing and approval
 
 - Test code goes in `tests/`. If your engine uses another folder, change `write_scope` in each agent definition.
-- **Add your test command.** `qa-lead` and `qa-tester` may run only `git` commands until you add yours, such as `pytest` or `npm test`, to `commands` in their definitions.
+- **Add your test command.** The QA agents with command allowlists start with only `git` commands. Add your project's test commands, such as `pytest` or `npm test`, to the relevant definitions.
 - Test files get no approval record. Each agent documents the files it changed, and that document is reviewed and approved.
 - QA reports defects and does not fix game code.
 - Agents cannot play the game. What needs a person is written as a manual test case and stays not run until you supply a result.
