@@ -62,7 +62,7 @@ def write_agents_md(root: Path, team: Team) -> Path:
     return path
 
 
-TARGETS = ("claude-code", "opencode")
+TARGETS = ("claude-code", "codex", "opencode")
 
 
 def load_targets(root: Path) -> list[str]:

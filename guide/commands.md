@@ -9,7 +9,7 @@ pip install git+https://github.com/AJakif/GuildForge
 cd your-game
 guildforge init          # copies the starter studio team; never overwrites files
 guildforge check         # validates the team
-guildforge sync          # writes agents, /forge, hooks and AGENTS.md for each target in guildforge.toml
+guildforge sync          # writes agents, /forge or $forge, hooks and AGENTS.md for each target in guildforge.toml
 ```
 
 ## Work in Claude Code

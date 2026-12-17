@@ -79,8 +79,8 @@ def test_targets(host):
     assert load_targets(host) == ["claude-code"]
     (host / "guildforge.toml").write_text('[sync]\ntargets = ["claude-code", "opencode"]\n', encoding="utf-8")
     assert load_targets(host) == ["claude-code", "opencode"]
-    (host / "guildforge.toml").write_text('[sync]\ntargets = ["codex"]\n', encoding="utf-8")
-    with pytest.raises(ValueError, match="codex"):
+    (host / "guildforge.toml").write_text('[sync]\ntargets = ["antigravity"]\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="antigravity"):
         load_targets(host)
 
 

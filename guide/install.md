@@ -60,9 +60,41 @@ It writes `.opencode/agents/*.md` and a `/forge` command. OpenCode runs the agen
 | Approval records | **Not created**: no hook equivalent was found in OpenCode's docs (checked 2026-12-15) |
 | Reviews and approvals | Use `guildforge run`, or Claude Code with `/forge` |
 
-## Codex and Antigravity 🚧
+## Codex ✅
 
-Native agents for these tools are **planned, not built yet**.
+Add `"codex"` to `targets` in `guildforge.toml`, then run `guildforge sync`:
+
+```toml
+[sync]
+targets = ["claude-code", "codex"]
+```
+
+It writes `.codex/agents/*.toml`, `.codex/hooks.json`, `.codex/rules/guildforge.rules` and a `$forge` skill in `.agents/skills/forge/`. Then:
+
+1. Open the project in Codex and trust it.
+2. **Trust GuildForge's hooks**: Settings > Hooks in the app, `/hooks` in the CLI. Until you do, Codex skips them: no permissions are checked and nothing is recorded. Codex asks again when the hooks change.
+3. Start a new chat and type `$forge` and what you want.
+
+To decide on a deliverable, send one of these as a message of its own:
+
+```
+approve docs/game_design/combat-design.md
+reject docs/game_design/combat-design.md: too many weapons
+remember: we ship on PC first
+```
+
+Good to know:
+
+- Keep `guildforge` on your PATH. If Codex cannot find it, calls go through unchecked.
+- Synced agents run on Codex's model. `guildforge review` still runs on Claude.
+- On Windows, git commands run by agents can fail with "detected dubious ownership", because Codex's sandbox runs them as another user.
+- Developed against the Codex desktop app 0.178 on Windows.
+
+See [permissions](permissions.md) for what is enforced.
+
+## Antigravity 🚧
+
+Native agents for this tool are **planned, not built yet**.
 
 What you can use today is the command line, for example in the tool's terminal:
 
@@ -72,6 +104,6 @@ guildforge run game-producer "Draft the roadmap and backlog from docs/mvp/game-c
 
 - The agent runs on Claude, so you still need Claude Code logged in.
 - `guildforge sync` also adds a team overview to `AGENTS.md`. It lists the agents; it does not make them runnable in the tool.
-- This route has not been tested inside these tools.
+- This route has not been tested inside Antigravity.
 
 See the [roadmap](roadmap.md).

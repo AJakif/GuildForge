@@ -82,6 +82,7 @@ def sync(root_path: str | None) -> None:
     from .sync import load_targets, write_agents_md
     from .sync.claude_code import SyncError
     from .sync.claude_code import sync as sync_claude_code
+    from .sync.codex import sync as sync_codex
     from .sync.opencode import sync as sync_opencode
 
     root = _root(root_path)
@@ -93,6 +94,8 @@ def sync(root_path: str | None) -> None:
             written += sync_claude_code(root, team)
         if "opencode" in targets:
             written += sync_opencode(root, team)
+        if "codex" in targets:
+            written += sync_codex(root, team)
     except (SyncError, ValueError) as e:
         raise click.ClickException(str(e))
     for p in written:
@@ -381,6 +384,19 @@ def guard_session_cmd() -> None:
             "permissionDecision": decision,
             "permissionDecisionReason": f"GuildForge: {reason}",
         }}))
+
+
+@main.command("codex-hook", hidden=True)
+def codex_hook() -> None:
+    """Codex hook for every event: agent permissions, approval records and the owner's decisions."""
+    from .codex_hooks import handle
+
+    try:
+        answer = handle(json.load(sys.stdin))
+    except Exception as e:  # PreToolUse denies on its own errors; elsewhere there is nothing to block
+        raise click.ClickException(f"Codex hook failed: {e}")
+    if answer:
+        click.echo(json.dumps(answer))
 
 
 def _hook_input(hook: str, agent: str) -> tuple[dict, Team, Path]:

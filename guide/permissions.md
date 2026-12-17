@@ -32,4 +32,20 @@ An agent gets only the permissions its work needs, from this set:
 
 This stops accidents and ordinary agent behaviour. It is not a security boundary: a deliberately disguised command could get past it. Unlike the agents' hook, it does not block anything when `guildforge` is missing from the PATH, so keep it there.
 
+## In Codex
+
+| Rule | Codex (synced agents) |
+|---|---|
+| Write only to own folders | Enforced by the `guildforge codex-hook` hook on `apply_patch` |
+| Only allowlisted commands | Enforced by the same hook. Agents with no commands get no shell tool |
+| Web access | **Stated in the prompt only**: Codex's web search does not pass through hooks |
+| MCP and other tools you have added to Codex | **Not limited** |
+| Never approve own work | `approve`, `reject` and `remember` are blocked for every agent and for the main chat, by a rule and by the hook |
+
+**Your decisions in Codex:** you type them in the chat, as `approve <path>`, `reject <path>: <reason>` or `remember: <text>`. GuildForge's hook reads your message and records it. The whole message has to be that one command; anything else goes to Codex as usual.
+
+Codex does not ask you to confirm these commands instead, because its auto-reviewer can answer a confirmation prompt on your behalf.
+
+**Codex setup:** trust the project and trust the hooks, or nothing is enforced. Keep `guildforge` on the PATH: if it is missing, calls go through unchecked. Codex describes its hooks as a guardrail and not a complete enforcement boundary, and the same is true here.
+
 In Claude Code, synced agents run on Claude Code's model. `guildforge run` always uses Claude.

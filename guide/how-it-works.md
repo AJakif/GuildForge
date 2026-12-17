@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 - `guildforge review <path>` runs the reviewing agent with read-only tools.
-- It covers work done by `guildforge run` and by synced Claude Code agents.
+- It covers work done by `guildforge run` and by synced Claude Code and Codex agents.
 - Agents never approve their own work.
 - You can decide any deliverable at any point.
 - Decisions are recorded in `.guildforge/approvals.jsonl`.
@@ -53,6 +53,16 @@ Only listed deliverables, the ones in an agent's definition, are recorded, so on
 
 Also not recorded: deliverables the main session edits itself, and files written through a shell command.
 
+## In Codex
+
+Type `$forge` and what you want:
+
+```
+$forge plan the MVP from docs/mvp/game-concept.md
+```
+
+It works like `/forge`, with one difference: you decide by typing. When something waits for you, send `approve <path>` or `reject <path>: <reason>` as a message, and GuildForge records it before Codex sees it. Codex itself cannot approve or reject.
+
 ## Interviews
 
 Agents ask before they guess. A question has 3 to 4 options, with the recommended one first; pick one or answer in your own words.
@@ -62,7 +72,7 @@ Agents ask before they guess. A question has 3 to 4 options, with the recommende
 - Say "grill me" to force an interview, or "no questions" to skip it.
 - Three rounds per task at most.
 
-With `/forge`, the Orchestrator asks you and saves your answers, and Claude Code asks you to confirm what is saved. With `guildforge run`, you answer in the terminal and Enter takes the recommended option.
+With `/forge`, the Orchestrator asks you and saves your answers, and Claude Code asks you to confirm what is saved. With `$forge` in Codex, you answer in the chat and send `remember: <your decision>` to save it. With `guildforge run`, you answer in the terminal and Enter takes the recommended option.
 
 ## Saved context
 
@@ -97,4 +107,6 @@ your-game/
   .claude/skills/forge/            ← the /forge command, generated too
   .claude/settings.json            ← gets two hooks from `sync`; your settings stay
   .opencode/agents/, commands/     ← generated when `opencode` is a sync target
+  .codex/agents/, hooks, rules     ← generated when `codex` is a sync target
+  .agents/skills/forge/            ← the $forge skill, generated with them
 ```
