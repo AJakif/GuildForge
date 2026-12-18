@@ -1,5 +1,6 @@
 ---
 name: qa-lead
+model_tier: deep
 department: qa
 position: QA Lead
 role: Quality Assurance Department Leadership

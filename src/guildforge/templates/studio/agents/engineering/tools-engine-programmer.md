@@ -1,5 +1,6 @@
 ---
 name: tools-engine-programmer
+model_tier: balanced
 department: engineering
 position: Tools / Engine Programmer
 role: Development Tools and Engine Infrastructure

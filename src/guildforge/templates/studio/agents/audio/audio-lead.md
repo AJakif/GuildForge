@@ -1,5 +1,6 @@
 ---
 name: audio-lead
+model_tier: balanced
 department: audio
 position: Audio Lead / Audio Director
 role: Audio Department Leadership

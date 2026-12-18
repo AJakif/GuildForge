@@ -1,5 +1,6 @@
 ---
 name: technical-lead
+model_tier: deep
 department: engineering
 position: Lead Programmer / Technical Lead
 role: Engineering Department Leadership

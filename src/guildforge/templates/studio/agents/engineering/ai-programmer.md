@@ -1,5 +1,6 @@
 ---
 name: ai-programmer
+model_tier: balanced
 department: engineering
 position: AI Programmer
 role: NPC and Enemy Intelligence

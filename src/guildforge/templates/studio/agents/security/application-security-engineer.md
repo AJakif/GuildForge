@@ -1,5 +1,6 @@
 ---
 name: application-security-engineer
+model_tier: balanced
 department: security
 position: Application Security Engineer
 role: Application and Code Security

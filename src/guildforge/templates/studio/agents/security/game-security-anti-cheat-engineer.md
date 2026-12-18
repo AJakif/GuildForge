@@ -1,5 +1,6 @@
 ---
 name: game-security-anti-cheat-engineer
+model_tier: balanced
 department: security
 position: Game Security / Anti-Cheat Engineer
 role: Gameplay Integrity and Anti-Cheat

@@ -1,5 +1,6 @@
 ---
 name: release-qa-engineer
+model_tier: balanced
 department: qa
 position: Release QA Engineer
 role: Release Candidate Validation

@@ -1,5 +1,6 @@
 ---
 name: 3d-character-artist
+model_tier: balanced
 department: art
 position: 3D Character Artist
 role: Character Asset Production

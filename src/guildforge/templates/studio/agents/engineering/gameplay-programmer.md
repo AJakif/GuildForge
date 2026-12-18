@@ -1,5 +1,6 @@
 ---
 name: gameplay-programmer
+model_tier: balanced
 department: engineering
 position: Gameplay Programmer
 role: Core Gameplay Implementation

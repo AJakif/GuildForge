@@ -1,5 +1,6 @@
 ---
 name: animator
+model_tier: balanced
 department: art
 position: Animator / Character Animator
 role: Character and Object Animation

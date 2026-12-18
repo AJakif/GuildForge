@@ -1,5 +1,6 @@
 ---
 name: network-security-engineer
+model_tier: balanced
 department: security
 position: Network Security Engineer
 role: Network and Server Security

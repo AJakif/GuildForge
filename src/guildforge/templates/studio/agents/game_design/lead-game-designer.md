@@ -1,5 +1,6 @@
 ---
 name: lead-game-designer
+model_tier: deep
 department: game_design
 position: Lead Game Designer
 role: Game Design Department Leadership

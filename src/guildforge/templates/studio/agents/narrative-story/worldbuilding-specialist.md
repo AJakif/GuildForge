@@ -1,5 +1,6 @@
 ---
 name: worldbuilding-specialist
+model_tier: balanced
 department: narrative-story
 position: Worldbuilding Specialist
 role: Setting, Lore, and Terminology

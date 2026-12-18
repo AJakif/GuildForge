@@ -1,5 +1,6 @@
 ---
 name: memory-optimization-engineer
+model_tier: balanced
 department: optimization
 position: Memory Optimization Engineer
 role: Memory and Resource Optimization

@@ -1,5 +1,6 @@
 ---
 name: game-producer
+model_tier: balanced
 department: leadership_production
 position: Game Producer / Project Manager
 role: Project Planning and Delivery

@@ -1,5 +1,6 @@
 ---
 name: environment-artist
+model_tier: balanced
 department: art
 position: Environment Artist
 role: Environment Asset Production

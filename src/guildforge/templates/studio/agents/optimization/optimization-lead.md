@@ -1,5 +1,6 @@
 ---
 name: optimization-lead
+model_tier: deep
 department: optimization
 position: Performance Engineering Lead / Optimization Lead
 role: Performance Engineering Leadership

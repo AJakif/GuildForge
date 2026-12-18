@@ -1,5 +1,6 @@
 ---
 name: playtester
+model_tier: fast
 department: qa
 position: Playtester / Game Experience Tester
 role: Player Experience Evaluation

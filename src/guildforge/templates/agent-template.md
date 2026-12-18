@@ -1,6 +1,9 @@
 ---
 # Copy this file to agents/<department>/<agent-name>.md and fill it in.
 name: agent-name                 # unique, lowercase-with-dashes
+# model_tier: balanced           # optional: fast | balanced | deep from guildforge.toml
+# models: {claude-code: sonnet}  # optional: exact model IDs override the tier for a target
+# skills: {example-skill: {model_tier: fast}}  # skills/example-skill/SKILL.md
 department: department_name      # must match agents/<department>/_department.md
 position: Job Title
 role: The set of responsibilities this agent owns

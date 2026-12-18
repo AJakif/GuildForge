@@ -1,5 +1,6 @@
 ---
 name: voice-actor
+model_tier: fast
 department: audio
 position: Voice Actor
 role: Character Voice Performance

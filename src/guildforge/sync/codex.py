@@ -14,10 +14,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..model import Team
+import yaml
+
+from ..model import SKILL_PREFIX, Agent, Skill, Team
 from ..prompt import build_prompt, description
-from . import GENERATED
-from .claude_code import SyncError
+from . import GENERATED, SyncError, skill_routes, write_skill_files
 
 AGENTS_DIR = Path(".codex") / "agents"
 HOOKS = Path(".codex") / "hooks.json"
@@ -36,19 +37,31 @@ def _toml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
-def render(team: Team, name: str) -> str:
+def render(team: Team, name: str, skill: Skill | None = None) -> str:
     from ..runner import tools_for  # imported late: runner pulls in the Agent SDK
 
     agent = team.agents[name]
+    prompt = build_prompt(team, agent) + (skill.instructions() if skill else "")
     lines = [
         f"# {GENERATED}",
-        f"name = {_toml_string(agent.name)}",
-        f"description = {_toml_string(description(agent))}",
-        f"developer_instructions = {_toml_string(build_prompt(team, agent))}",
+        f"name = {_toml_string(skill.invocation(agent) if skill else agent.name)}",
+        f"description = {_toml_string(skill.description if skill else description(agent))}",
+        f"developer_instructions = {_toml_string(prompt)}",
     ]
+    model = team.model_for(agent, "codex", skill)
+    if model:
+        lines.append(f"model = {_toml_string(model)}")
     if "Bash" not in tools_for(agent):
         lines += ["", "[features]", "shell_tool = false"]
     return "\n".join(lines) + "\n"
+
+
+def _skill_entry(agent: Agent, skill: Skill) -> str:
+    name = skill.invocation(agent)
+    front = yaml.safe_dump({"name": name, "description": skill.description}, sort_keys=False, allow_unicode=True)
+    return (f"---\n{front}---\n<!-- {GENERATED} -->\n\n"
+            f"Delegate the owner's task to the custom agent `{name}` using that exact agent type. "
+            "Pass along the task and any file references. Wait for its result and report it to the owner.\n")
 
 
 def render_hooks(path: Path) -> str:
@@ -137,17 +150,27 @@ def sync(root: Path, team: Team) -> list[Path]:
     hooks_path = root / HOOKS
     hooks = render_hooks(hooks_path)  # first, so a broken file stops the sync before any write
     out_dir = root / AGENTS_DIR
+    skill_dir = root / SKILL_DIR.parent
+    files = {}
+    for agent in team.agents.values():
+        for skill in agent.skills.values():
+            invocation = skill.invocation(agent)
+            files[out_dir / f"{invocation}.toml"] = render(team, agent.name, skill)
+            files[skill_dir / invocation / "SKILL.md"] = _skill_entry(agent, skill)
+            files[skill_dir / invocation / "agents" / "openai.yaml"] = OPENAI_YAML
+    stale_skills = [*skill_dir.glob(f"{SKILL_PREFIX}*/SKILL.md"),
+                    *skill_dir.glob(f"{SKILL_PREFIX}*/agents/openai.yaml")]
+    written = write_skill_files(files, stale_skills)
     out_dir.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
     for name in team.agents:
         _write_if_ours(out_dir / f"{name}.toml", render(team, name), written)
     for old in out_dir.glob("*.toml"):
-        if old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
+        if old not in files and old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
             old.unlink()
     _write_if_ours(root / RULES, RULES_FILE, written)
     skill = root / SKILL_DIR / "SKILL.md"
     if not skill.exists() or GENERATED in skill.read_text(encoding="utf-8"):
-        _write_if_ours(skill, FORGE_SKILL, written)
+        _write_if_ours(skill, FORGE_SKILL + skill_routes(team), written)
         _write_if_ours(root / SKILL_DIR / "agents" / "openai.yaml", OPENAI_YAML, written)
     if not hooks_path.exists() or hooks_path.read_text(encoding="utf-8") != hooks:
         hooks_path.write_text(hooks, encoding="utf-8")

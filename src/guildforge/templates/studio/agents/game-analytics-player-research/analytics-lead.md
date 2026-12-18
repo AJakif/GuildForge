@@ -1,5 +1,6 @@
 ---
 name: analytics-lead
+model_tier: deep
 department: game-analytics-player-research
 position: Analytics Lead
 role: Analytics and Research Methodology

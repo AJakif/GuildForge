@@ -1,5 +1,6 @@
 ---
 name: level-designer
+model_tier: balanced
 department: game_design
 position: Level Designer
 role: Level and Environment Gameplay Design

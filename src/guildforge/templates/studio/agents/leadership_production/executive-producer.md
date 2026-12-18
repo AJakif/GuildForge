@@ -1,5 +1,6 @@
 ---
 name: executive-producer
+model_tier: balanced
 department: leadership_production
 position: Executive Producer
 role: Studio and Business Oversight

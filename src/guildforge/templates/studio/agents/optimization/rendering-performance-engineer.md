@@ -1,5 +1,6 @@
 ---
 name: rendering-performance-engineer
+model_tier: balanced
 department: optimization
 position: Rendering Engineer
 role: Graphics and Rendering Optimization

@@ -1,5 +1,6 @@
 ---
 name: composer
+model_tier: balanced
 department: audio
 position: Composer / Music Producer
 role: Original Music Production

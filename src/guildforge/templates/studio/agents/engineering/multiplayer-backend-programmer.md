@@ -1,5 +1,6 @@
 ---
 name: multiplayer-backend-programmer
+model_tier: deep
 department: engineering
 position: Multiplayer / Backend Programmer
 role: Online and Multiplayer Infrastructure

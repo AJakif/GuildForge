@@ -1,5 +1,6 @@
 ---
 name: sound-designer
+model_tier: balanced
 department: audio
 position: Sound Designer
 role: Sound Effects Production

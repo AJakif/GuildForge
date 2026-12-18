@@ -10,7 +10,7 @@ from .approvals import Record, Store
 from .context import gather
 from .guard import WRITE_TOOLS, check, relative_to_root
 from .interview import Question, parse_interview
-from .model import COMMAND_PERMISSIONS, WRITE_PERMISSIONS, Agent, Team
+from .model import COMMAND_PERMISSIONS, WRITE_PERMISSIONS, Agent, Skill, Team
 from .prompt import NEEDS_INPUT_MARKER, build_prompt
 
 READ_TOOLS = ["Read", "Glob", "Grep"]
@@ -81,7 +81,7 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
                     on_text: Callable[[str], None] = print,
                     on_event: Callable[[str], None] = print,
                     max_turns: int = 60,
-                    tools: list[str] | None = None) -> RunResult:
+                    tools: list[str] | None = None, *, skill: Skill | None = None) -> RunResult:
     from claude_agent_sdk import (
         AssistantMessage,
         ClaudeAgentOptions,
@@ -115,8 +115,10 @@ async def run_agent(team: Team, agent: Agent, root: Path, task: str,
         return {}
 
     tools = tools_for(agent) if tools is None else tools
+    prompt = build_prompt(team, agent) + (skill.instructions() if skill else "")
     options = ClaudeAgentOptions(
-        system_prompt=build_prompt(team, agent) + (f"\n{saved}" if saved else ""),
+        system_prompt=prompt + (f"\n{saved}" if saved else ""),
+        model=team.model_for(agent, "claude-code", skill),
         tools=tools,
         allowed_tools=tools,
         permission_mode="dontAsk",
