@@ -1,5 +1,6 @@
 ---
 name: security-lead
+model_tier: deep
 department: security
 position: Security Lead / Security Engineer
 role: Security Department Leadership

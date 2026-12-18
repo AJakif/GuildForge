@@ -1,5 +1,6 @@
 ---
 name: gameplay-performance-engineer
+model_tier: balanced
 department: optimization
 position: Gameplay Performance Engineer
 role: Gameplay Logic Optimization

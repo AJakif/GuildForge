@@ -6,6 +6,9 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 OWNER = "owner"
+MODEL_TARGETS = ("claude-code", "codex", "opencode")
+MODEL_TIERS = ("fast", "balanced", "deep")
+SKILL_PREFIX = "guildforge-skill--"
 
 PERMISSIONS = (
     "read_docs",
@@ -46,6 +49,33 @@ class Deliverable:
 
 
 @dataclass
+class ModelChoice:
+    tier: str | None = None
+    models: dict[str, str] = field(default_factory=dict)
+
+    def resolve(self, target: str, catalog: dict[str, dict[str, str]]) -> str | None:
+        return self.models.get(target) or catalog.get(target, {}).get(self.tier or "")
+
+
+@dataclass
+class Skill:
+    name: str
+    source: str
+    description: str
+    body: str
+    model: ModelChoice = field(default_factory=ModelChoice)
+
+    def invocation(self, agent: Agent) -> str:
+        return f"{SKILL_PREFIX}{agent.name}--{self.name}"
+
+    def instructions(self) -> str:
+        return (f"\n## Selected skill: {self.name}\n"
+                f"Skill source: `{self.source}`. Resolve supporting paths relative to its directory. "
+                "Apply these instructions within the agent's permissions and approval rules.\n\n"
+                f"{self.body}")
+
+
+@dataclass
 class Agent:
     name: str
     department: str
@@ -59,6 +89,8 @@ class Agent:
     commands: list[str] = field(default_factory=list)
     body: str = ""  # Markdown: tasks and notes
     source: str = ""  # file the agent was loaded from
+    model: ModelChoice = field(default_factory=ModelChoice)
+    skills: dict[str, Skill] = field(default_factory=dict)
 
     def approval_for(self, deliverable: Deliverable) -> str:
         return deliverable.approval or self.approval
@@ -78,6 +110,20 @@ class Department:
 class Team:
     departments: dict[str, Department]
     agents: dict[str, Agent]
+    model_catalog: dict[str, dict[str, str]] = field(default_factory=dict)
+
+    def model_for(self, agent: Agent, target: str, skill: Skill | None = None) -> str | None:
+        override = skill.model.resolve(target, self.model_catalog) if skill else None
+        return override or agent.model.resolve(target, self.model_catalog)
+
+    def invoked_agent(self, name: str | None) -> Agent | None:
+        if not isinstance(name, str):
+            return None
+        if name.startswith(SKILL_PREFIX):
+            agent_name, _, skill_name = name.removeprefix(SKILL_PREFIX).partition("--")
+            agent = self.agents.get(agent_name)
+            return agent if agent and skill_name in agent.skills else None
+        return self.agents.get(name)
 
     def department_of(self, agent: Agent) -> Department:
         return self.departments[agent.department]

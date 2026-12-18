@@ -1,5 +1,6 @@
 ---
 name: ux-researcher
+model_tier: balanced
 department: game-analytics-player-research
 position: UX Researcher
 role: Game Usability Research

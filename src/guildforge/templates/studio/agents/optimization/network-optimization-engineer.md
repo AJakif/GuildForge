@@ -1,5 +1,6 @@
 ---
 name: network-optimization-engineer
+model_tier: balanced
 department: optimization
 position: Network Optimization Engineer
 role: Online Performance Optimization

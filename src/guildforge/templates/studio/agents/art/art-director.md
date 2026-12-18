@@ -1,5 +1,6 @@
 ---
 name: art-director
+model_tier: balanced
 department: art
 position: Art Director
 role: Visual Creative Leadership

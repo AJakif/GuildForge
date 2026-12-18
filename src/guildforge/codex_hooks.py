@@ -15,6 +15,7 @@ from .context import DECISIONS, ContextError, gather, remember
 from .guard import check, relative_to_root
 from .hooks import guard_session, record, unrecorded_warning
 from .loader import LoadError, find_root, load_team
+from .model import SKILL_PREFIX
 
 PATCH_TOOL = "apply_patch"
 SHELL_TOOL = "Bash"
@@ -90,8 +91,10 @@ def _pre_tool(data: dict) -> dict | None:
     try:
         root = find_root(_cwd(data))
         team = load_team(root)
-        agent = team.agents.get(name)
+        agent = team.invoked_agent(name)
         if agent is None:
+            if isinstance(name, str) and name.startswith(SKILL_PREFIX):
+                return _deny(f"unknown skill route '{name}'. Run 'guildforge sync'.")
             return None  # a built-in agent, or one that is not the team's
         if tool == SHELL_TOOL:
             reason = check(team, agent, root, "Bash", data.get("tool_input") or {})
@@ -116,7 +119,7 @@ def _post_tool(data: dict) -> dict | None:
         return None  # the patch failed, so nothing was written
     root = find_root(_cwd(data))
     team = load_team(root)
-    agent = team.agents.get(name)
+    agent = team.invoked_agent(name)
     if agent is None:
         return None
     warnings = []
@@ -135,7 +138,7 @@ def _post_tool(data: dict) -> dict | None:
 
 def _subagent_start(data: dict) -> dict | None:
     root = find_root(_cwd(data))
-    if data.get("agent_type") not in load_team(root).agents:
+    if load_team(root).invoked_agent(data.get("agent_type")) is None:
         return None
     saved = gather(root)
     return _context("SubagentStart", saved) if saved else None
@@ -144,7 +147,7 @@ def _subagent_start(data: dict) -> dict | None:
 def _subagent_stop(data: dict) -> dict | None:
     root = find_root(_cwd(data))
     team = load_team(root)
-    agent = team.agents.get(data.get("agent_type") or "")
+    agent = team.invoked_agent(data.get("agent_type"))
     if agent is not None:
         record(team, agent, root, data)
     return None

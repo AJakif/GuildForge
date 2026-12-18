@@ -1,5 +1,6 @@
 ---
 name: security-tester
+model_tier: balanced
 department: security
 position: Security Tester
 role: Security Testing and Vulnerability Validation

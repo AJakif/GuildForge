@@ -1,5 +1,6 @@
 ---
 name: narrative-designer
+model_tier: balanced
 department: narrative-story
 position: Narrative Designer
 role: Interactive Narrative Design

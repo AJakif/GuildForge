@@ -1,5 +1,6 @@
 ---
 name: voice-director
+model_tier: balanced
 department: audio
 position: Voice Director
 role: Voice Performance Direction

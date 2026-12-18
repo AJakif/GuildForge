@@ -1,5 +1,6 @@
 ---
 name: 2d-artist
+model_tier: balanced
 department: art
 position: 2D Artist
 role: 2D Visual Asset Production

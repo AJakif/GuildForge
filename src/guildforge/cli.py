@@ -13,7 +13,7 @@ from .approvals import ApprovalError, NoRecord, Store, explain_no_record
 from .context import DECISIONS, ContextError, gather, remember
 from .interview import ROUNDS, Question, answered_task
 from .loader import LoadError, find_root, load_team
-from .model import Team
+from .model import SKILL_PREFIX, Team
 from .validate import validate
 
 
@@ -82,8 +82,7 @@ def check(root_path: str | None) -> None:
 @root_option
 def sync(root_path: str | None) -> None:
     """Generate each target tool's agent config from agents/."""
-    from .sync import load_targets, write_agents_md
-    from .sync.claude_code import SyncError
+    from .sync import SyncError, load_targets, write_agents_md
     from .sync.claude_code import sync as sync_claude_code
     from .sync.codex import sync as sync_codex
     from .sync.opencode import sync as sync_opencode
@@ -111,7 +110,8 @@ def sync(root_path: str | None) -> None:
 @click.argument("task")
 @root_option
 @click.option("--max-turns", default=60, show_default=True)
-def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
+@click.option("--skill", "skill_name", help="Run with a skill declared by the agent.")
+def run(agent: str, task: str, root_path: str | None, max_turns: int, skill_name: str | None) -> None:
     """Run AGENT once on TASK, on Claude, with its permissions enforced."""
     import anyio
 
@@ -121,14 +121,20 @@ def run(agent: str, task: str, root_path: str | None, max_turns: int) -> None:
     team = _team(root)
     if agent not in team.agents:
         raise click.ClickException(f"no agent '{agent}'. Agents: {', '.join(sorted(team.agents))}")
+    responsible = team.agents[agent]
+    skill = responsible.skills.get(skill_name) if skill_name is not None else None
+    if skill_name is not None and skill is None:
+        available = ", ".join(sorted(responsible.skills)) or "none"
+        raise click.ClickException(f"agent '{agent}' has no skill '{skill_name}'. Skills: {available}")
+    skill_option = {"skill": skill} if skill else {}
     click.echo(f"Running {agent} in {root}\n")
     answers: list[tuple[str, str]] = []
     rounds, prompt = 0, task
     while True:
         try:
-            result = anyio.run(lambda: run_agent(team, team.agents[agent], root, prompt,
+            result = anyio.run(lambda: run_agent(team, responsible, root, prompt,
                                                  on_text=click.echo, on_event=lambda s: click.secho(s, dim=True),
-                                                 max_turns=max_turns))
+                                                 max_turns=max_turns, **skill_option))
         except ContextError as e:
             raise click.ClickException(str(e))
         if result.error or not result.questions or rounds == ROUNDS or not _interactive():
@@ -216,7 +222,7 @@ def context_hook() -> None:
     data = json.load(sys.stdin)
     root = find_root(Path(data.get("cwd") or "."))
     try:
-        if data.get("agent_type") not in load_team(root).agents:
+        if load_team(root).invoked_agent(data.get("agent_type")) is None:
             return  # not one of the team's agents
         saved = gather(root)
     except (LoadError, ContextError) as e:
@@ -413,6 +419,11 @@ def _hook_input(hook: str, agent: str) -> tuple[dict, Team, Path]:
         sys.exit(2)
     if agent not in team.agents:
         click.echo(f"GuildForge {hook}: unknown agent '{agent}'", err=True)
+        sys.exit(2)
+    invocation = data.get("agent_type")
+    if (isinstance(invocation, str) and invocation.startswith(SKILL_PREFIX)
+            and team.invoked_agent(invocation) is not team.agents[agent]):
+        click.echo(f"GuildForge {hook}: unknown skill route '{invocation}'. Run 'guildforge sync'.", err=True)
         sys.exit(2)
     return data, team, root
 

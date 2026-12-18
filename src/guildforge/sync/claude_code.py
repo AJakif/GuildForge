@@ -16,10 +16,10 @@ from pathlib import Path
 import yaml
 
 from ..guard import SHELL_TOOLS, WRITE_TOOLS
-from ..model import Team
+from ..model import SKILL_PREFIX, Agent, Skill, Team
 from ..prompt import build_prompt, description
 from ..runner import tools_for
-from . import GENERATED
+from . import GENERATED, SyncError, skill_routes, write_skill_files
 
 AGENTS_DIR = Path(".claude") / "agents"
 SKILL = Path(".claude") / "skills" / "forge" / "SKILL.md"
@@ -29,20 +29,16 @@ CONTEXT_HOOK = "guildforge context-hook"
 GUARDED_TOOLS = "|".join([*WRITE_TOOLS, *sorted(SHELL_TOOLS)])
 
 
-class SyncError(Exception):
-    pass
-
-
 # The hook commands end in `|| exit 2` because Claude Code reacts to a failing hook only on exit
 # code 2: without it, a missing or crashing `guildforge` would let the call through, or leave
 # work unrecorded without saying so. The Stop hook has none, as exit 2 there keeps the agent running.
 
 
-def render(team: Team, name: str) -> str:
+def render(team: Team, name: str, skill: Skill | None = None) -> str:
     agent = team.agents[name]
     front = {
-        "name": agent.name,
-        "description": description(agent),
+        "name": skill.invocation(agent) if skill else agent.name,
+        "description": skill.description if skill else description(agent),
         "tools": ", ".join(tools_for(agent)),
         "hooks": {
             "PreToolUse": [{
@@ -58,8 +54,25 @@ def render(team: Team, name: str) -> str:
             }],
         },
     }
+    model = team.model_for(agent, "claude-code", skill)
+    if model:
+        front["model"] = model
     head = yaml.safe_dump(front, sort_keys=False, allow_unicode=True, width=1000)
-    return f"---\n{head}---\n<!-- {GENERATED} -->\n\n{build_prompt(team, agent)}"
+    prompt = build_prompt(team, agent) + (skill.instructions() if skill else "")
+    return f"---\n{head}---\n<!-- {GENERATED} -->\n\n{prompt}"
+
+
+def _skill_entry(agent: Agent, skill: Skill) -> str:
+    front = yaml.safe_dump({
+        "name": skill.invocation(agent),
+        "description": skill.description,
+        "context": "fork",
+        "agent": skill.invocation(agent),
+        "background": False,
+        "disable-model-invocation": True,
+        "argument-hint": "task",
+    }, sort_keys=False, allow_unicode=True)
+    return f"---\n{front}---\n<!-- {GENERATED} -->\n\nTask from the owner:\n\n$ARGUMENTS\n"
 
 
 def render_settings(path: Path) -> str:
@@ -132,21 +145,28 @@ def sync(root: Path, team: Team) -> list[Path]:
     settings_path = Path(root) / SETTINGS
     settings = render_settings(settings_path)  # first, so a broken file stops the sync before any write
     out_dir = Path(root) / AGENTS_DIR
+    skill_dir = Path(root) / SKILL.parent.parent
+    files = {}
+    for agent in team.agents.values():
+        for skill in agent.skills.values():
+            invocation = skill.invocation(agent)
+            files[out_dir / f"{invocation}.md"] = render(team, agent.name, skill)
+            files[skill_dir / invocation / "SKILL.md"] = _skill_entry(agent, skill)
+    written = write_skill_files(files, list(skill_dir.glob(f"{SKILL_PREFIX}*/SKILL.md")))
     out_dir.mkdir(parents=True, exist_ok=True)
-    written = []
     for name in team.agents:
         path = out_dir / f"{name}.md"
         path.write_text(render(team, name), encoding="utf-8")
         written.append(path)
     # Remove files we generated earlier for agents that no longer exist.
     for old in out_dir.glob("*.md"):
-        if old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
+        if old not in files and old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
             old.unlink()
     skill = Path(root) / SKILL
     # A `forge` skill the owner wrote stays theirs.
     if not skill.exists() or GENERATED in skill.read_text(encoding="utf-8"):
         skill.parent.mkdir(parents=True, exist_ok=True)
-        skill.write_text(FORGE_SKILL, encoding="utf-8")
+        skill.write_text(FORGE_SKILL + skill_routes(team), encoding="utf-8")
         written.append(skill)
     if not settings_path.exists() or settings_path.read_text(encoding="utf-8") != settings:
         settings_path.write_text(settings, encoding="utf-8")

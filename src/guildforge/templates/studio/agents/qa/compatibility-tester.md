@@ -1,5 +1,6 @@
 ---
 name: compatibility-tester
+model_tier: fast
 department: qa
 position: Compatibility Tester
 role: Platform and Configuration Validation

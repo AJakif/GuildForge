@@ -1,5 +1,6 @@
 ---
 name: ui-ux-game-designer
+model_tier: balanced
 department: game_design
 position: UX / Game Interface Designer
 role: Gameplay Interface and Player Interaction Design

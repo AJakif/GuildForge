@@ -18,9 +18,9 @@ from pathlib import Path
 import yaml
 
 from ..guard import RESERVED
-from ..model import Agent, Team
+from ..model import SKILL_PREFIX, Agent, Skill, Team
 from ..prompt import build_prompt, description
-from . import GENERATED
+from . import GENERATED, skill_routes, write_skill_files
 
 AGENTS_DIR = Path(".opencode") / "agents"
 COMMAND = Path(".opencode") / "commands" / "forge.md"
@@ -46,15 +46,28 @@ def permissions_for(team: Team, agent: Agent) -> list[dict]:
     return rules
 
 
-def render(team: Team, name: str) -> str:
+def render(team: Team, name: str, skill: Skill | None = None) -> str:
     agent = team.agents[name]
     front = {
-        "description": description(agent),
+        "description": skill.description if skill else description(agent),
         "mode": "subagent",
         "permissions": permissions_for(team, agent),
     }
+    model = team.model_for(agent, "opencode", skill)
+    if model:
+        front["model"] = model
     head = yaml.safe_dump(front, sort_keys=False, allow_unicode=True, width=1000)
-    return f"---\n{head}---\n<!-- {GENERATED} -->\n\n{build_prompt(team, agent)}"
+    prompt = build_prompt(team, agent) + (skill.instructions() if skill else "")
+    return f"---\n{head}---\n<!-- {GENERATED} -->\n\n{prompt}"
+
+
+def _skill_entry(agent: Agent, skill: Skill) -> str:
+    front = yaml.safe_dump({
+        "description": skill.description,
+        "agent": skill.invocation(agent),
+        "subagent": True,
+    }, sort_keys=False, allow_unicode=True)
+    return f"---\n{front}---\n<!-- {GENERATED} -->\n\nTask from the owner:\n\n$ARGUMENTS\n"
 
 
 FORGE_COMMAND = f"""\
@@ -84,19 +97,26 @@ If that is empty, say what the team can do and ask what they want. The team is l
 def sync(root: Path, team: Team) -> list[Path]:
     root = Path(root)
     out_dir = root / AGENTS_DIR
+    command_dir = root / COMMAND.parent
+    files = {}
+    for agent in team.agents.values():
+        for skill in agent.skills.values():
+            invocation = skill.invocation(agent)
+            files[out_dir / f"{invocation}.md"] = render(team, agent.name, skill)
+            files[command_dir / f"{invocation}.md"] = _skill_entry(agent, skill)
+    written = write_skill_files(files, list(command_dir.glob(f"{SKILL_PREFIX}*.md")))
     out_dir.mkdir(parents=True, exist_ok=True)
-    written = []
     for name in team.agents:
         path = out_dir / f"{name}.md"
         path.write_text(render(team, name), encoding="utf-8")
         written.append(path)
     for old in out_dir.glob("*.md"):
-        if old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
+        if old not in files and old.stem not in team.agents and GENERATED in old.read_text(encoding="utf-8"):
             old.unlink()
     command = root / COMMAND
     # A `forge` command the owner wrote stays theirs.
     if not command.exists() or GENERATED in command.read_text(encoding="utf-8"):
         command.parent.mkdir(parents=True, exist_ok=True)
-        command.write_text(FORGE_COMMAND, encoding="utf-8")
+        command.write_text(FORGE_COMMAND + skill_routes(team), encoding="utf-8")
         written.append(command)
     return written

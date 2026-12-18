@@ -1,5 +1,6 @@
 ---
 name: player-researcher
+model_tier: balanced
 department: game-analytics-player-research
 position: Player Researcher
 role: Player Needs and Motivation Research

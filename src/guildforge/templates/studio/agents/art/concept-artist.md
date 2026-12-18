@@ -1,5 +1,6 @@
 ---
 name: concept-artist
+model_tier: balanced
 department: art
 position: Concept Artist
 role: Visual Concept Development

@@ -1,5 +1,11 @@
 ---
 name: qa-tester
+model_tier: balanced
+skills:
+  qa-log-summary:
+    model_tier: fast
+  qa-regression-analysis:
+    model_tier: deep
 department: qa
 position: QA Tester / QA Engineer
 role: Functional Quality Validation

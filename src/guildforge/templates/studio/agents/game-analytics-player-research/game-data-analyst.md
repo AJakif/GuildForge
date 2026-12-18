@@ -1,5 +1,6 @@
 ---
 name: game-data-analyst
+model_tier: balanced
 department: game-analytics-player-research
 position: Game Data Analyst
 role: Game Data Analysis and Interpretation

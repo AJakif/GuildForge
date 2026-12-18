@@ -1,5 +1,6 @@
 ---
 name: gameplay-designer
+model_tier: balanced
 department: game_design
 position: Game Designer
 role: Core Gameplay Design

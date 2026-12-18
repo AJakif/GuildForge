@@ -21,6 +21,23 @@ files = []
 # Also give agents Claude Code's memory of this project. It can hold personal notes, which an agent
 # could copy into a document you commit: set false to keep it out.
 claude_memory = true
+
+# Cost and capability tiers used by the starter team's agent definitions.
+[models.claude-code]
+fast = "haiku"
+balanced = "sonnet"
+deep = "opus"
+
+[models.codex]
+fast = "gpt-6-luna"
+balanced = "gpt-6.2-sol"
+deep = "gpt-6.3-astra"
+
+# Set these to models from an OpenCode provider configured on your machine.
+[models.opencode]
+fast = "anthropic/claude-haiku-5-5"
+balanced = "anthropic/claude-sonnet-5-5"
+deep = "anthropic/claude-opus-5-5"
 """
 
 
@@ -48,7 +65,7 @@ def init(root: Path) -> tuple[list[Path], list[Path]]:
     for path in sorted(agents_dir.glob("*/*.md")):
         if path.name != DEPARTMENT_FILE:
             try:
-                existing_agents[load_agent(path, root).name] = path
+                existing_agents[load_agent(path, root, include_skills=False).name] = path
             except LoadError:
                 # Leave an incomplete host definition for 'guildforge check' to report.
                 continue
@@ -63,12 +80,16 @@ def init(root: Path) -> tuple[list[Path], list[Path]]:
         for src in sorted(dept_dir.glob("*.md")):
             if src.name == DEPARTMENT_FILE:
                 continue
-            name = load_agent(src, team_src).name
+            name = load_agent(src, team_src, include_skills=False).name
             if name in existing_agents:
                 skipped.append(existing_agents[name])
             else:
                 place(dept_path.parent / src.name, lambda d: shutil.copyfile(src, d))
         place(output / ".gitkeep", lambda d: d.write_text("", encoding="utf-8"))
+    skills_src = templates / "studio" / "skills"
+    for src in sorted(skills_src.rglob("*")):
+        if src.is_file():
+            place(root / "skills" / src.relative_to(skills_src), lambda d, s=src: shutil.copyfile(s, d))
     for name in ("agent-template.md", "department-template.md"):
         place(root / ".guildforge" / "templates" / name, lambda d, s=templates / name: shutil.copyfile(s, d))
     place(root / "guildforge.toml", lambda d: d.write_text(CONFIG, encoding="utf-8"))

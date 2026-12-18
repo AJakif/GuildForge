@@ -1,5 +1,6 @@
 ---
 name: lead-narrative-designer
+model_tier: balanced
 department: narrative-story
 position: Lead Narrative Designer
 role: Narrative Direction and Canon

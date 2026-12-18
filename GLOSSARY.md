@@ -58,8 +58,10 @@ Every agent in a team is described by these five fields.
 | **Starter studio team** | The game studio team that ships with GuildForge. `guildforge init` copies it into a host project, and the host then owns that copy. |
 | **Example host** | `examples/studio/`, a host project in this repo produced by `init` and used for testing. |
 | **Agent definition** | The neutral Markdown file that defines one agent: `agents/<department>/<agent>.md` in the host project. It is the single source of truth for that agent. |
+| **Model tier** | A host-defined model choice for a target tool, named `fast`, `balanced` or `deep`. An agent or skill can instead specify a model ID for that target tool. |
+| **Skill** | A reusable set of instructions in `skills/<name>/SKILL.md` in the host project. An agent definition lists the skills that can run with that agent's permissions and approval rules. A selected skill can override the agent's model for that run. |
 | **Sync** | Generating each supported tool's native agent config from the agent definitions. |
-| **Target tool** | A coding tool that sync supports: Claude Code, OpenAI Codex, OpenCode or Google Antigravity. In a target tool, agents run on that tool's own model. |
+| **Target tool** | A coding tool GuildForge integrates with. Sync supports Claude Code, OpenAI Codex and OpenCode. Native agents use models available to their target tool. Native Google Antigravity support is planned. |
 | **Runner** | GuildForge's own way of running agents, built on the Claude Agent SDK in Python and logged in with the existing Claude Code login. It has three modes: CLI, chat and MCP server. |
 | **Orchestrator** | The main session of a target tool after the owner types `/forge` in Claude Code or `$forge` in Codex. It delegates to the synced agents and starts reviews. In Claude Code it passes on the owner's decisions; in Codex the owner's typed message is recorded directly. It is not an agent of the team and writes no deliverables. |
 | **MCP server mode** | The runner exposed over the Model Context Protocol, so any target tool can call agents that run on Claude. |

@@ -1,5 +1,6 @@
 ---
 name: technical-artist
+model_tier: balanced
 department: art
 position: Technical Artist
 role: Art and Engineering Integration

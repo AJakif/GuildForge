@@ -1,5 +1,6 @@
 ---
 name: vfx-artist
+model_tier: balanced
 department: art
 position: VFX Artist
 role: Visual Effects Production

@@ -1,5 +1,6 @@
 ---
 name: performance-analyst
+model_tier: fast
 department: optimization
 position: Performance Analyst
 role: Performance Profiling and Analysis

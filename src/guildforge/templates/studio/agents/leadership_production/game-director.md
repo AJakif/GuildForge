@@ -1,5 +1,6 @@
 ---
 name: game-director
+model_tier: deep
 department: leadership_production
 position: Game Director
 role: Overall Creative Authority

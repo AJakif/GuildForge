@@ -1,5 +1,6 @@
 ---
 name: systems-designer
+model_tier: balanced
 department: game_design
 position: Systems Designer
 role: Gameplay Systems and Balancing

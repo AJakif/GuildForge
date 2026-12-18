@@ -1,5 +1,6 @@
 ---
 name: game-writer
+model_tier: balanced
 department: narrative-story
 position: Game Writer / Narrative Writer
 role: Game Content Writing

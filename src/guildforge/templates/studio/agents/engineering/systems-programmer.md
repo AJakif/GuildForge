@@ -1,5 +1,6 @@
 ---
 name: systems-programmer
+model_tier: balanced
 department: engineering
 position: Systems Programmer
 role: Core Technical Infrastructure

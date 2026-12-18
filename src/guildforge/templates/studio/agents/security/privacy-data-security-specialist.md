@@ -1,5 +1,6 @@
 ---
 name: privacy-data-security-specialist
+model_tier: balanced
 department: security
 position: Privacy / Data Security Specialist
 role: Player Data Protection
